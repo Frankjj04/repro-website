@@ -558,7 +558,7 @@ await test('BE PRO Camp is first come, first serve: thanks for signing up, spots
   const settings = cleanPayment({ logistics: { ...Y27 } });
   const camper = invitee({ event: 'camp-1', dob: '2013-04-02', parentConfirmedAt: '2026-11-20', parentPhone: '7025550101', parentName: 'Ana' });
   const es = buildInvite({ ...camper, formLang: 'es' }, { settings });
-  assert.match(es.text, /Gracias por registrarte al BE PRO Camp/);
+  assert.match(es.text, /Hola, familia de .*\n[^]*Gracias por la inscripción al BE PRO Camp/);
   assert.match(es.text, /primeros en pagar/);
   assert.doesNotMatch(es.text, /Revisamos tu registro/, 'nobody reviews camp sign-ups');
   const en = buildInvite({ ...camper, formLang: 'en' }, { settings });
