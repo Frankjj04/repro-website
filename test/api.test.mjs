@@ -780,7 +780,7 @@ await test('the payment button carries that date\'s own link', () => {
     logistics: { 'nov-24-25': { venue: 'Cancha A', time: '9 AM', payLink: 'https://buy.stripe.com/bbb' } },
   });
   const mail = buildInvite(invitee(), { settings });
-  assert.match(mail.text, /Pagar mi lugar: https:\/\/buy\.stripe\.com\/bbb\?client_reference_id=bp-7/);
+  assert.match(mail.text, /Reservar mi lugar: https:\/\/buy\.stripe\.com\/bbb\?client_reference_id=bp-7/);
   assert.match(mail.html, /href="https:\/\/buy\.stripe\.com\/bbb\?client_reference_id=bp-7"/);
 
   // A player on another date never sees it.
