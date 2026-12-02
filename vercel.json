@@ -71,5 +71,39 @@
       "destination": "/admin.html",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/events",
+      "destination": "/events.html"
+    },
+    {
+      "source": "/registro",
+      "destination": "/registro.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/club",
+      "destination": "/club.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/ecosystem",
+      "destination": "/ecosystem.html"
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
+    },
+    {
+      "source": "/terminos",
+      "destination": "/terminos.html"
+    }
   ]
 }
