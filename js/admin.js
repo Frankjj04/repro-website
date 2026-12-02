@@ -920,7 +920,9 @@ function fillPayForm(p) {
   $('adPayLogistics').replaceChildren(...shown.map((e) => {
     const l = (p.logistics || {})[e.id] || {};
     const wrap = el('div', 'ad-pay-event');
-    wrap.append(el('div', 'ad-pay-event-name', e.dates.es + (e.name ? ' · ' + e.name.es : '')));
+    // Both camp groups share a date and a name: the birth years tell them apart.
+    const group = e.kind === 'camp' && e.years ? ' · Nacidos ' + e.years[0] + '–' + e.years[1] : '';
+    wrap.append(el('div', 'ad-pay-event-name', e.dates.es + (e.name ? ' · ' + e.name.es : '') + group));
     const input = (field, type, max, placeholder) => {
       const i = el('input');
       i.type = type; i.maxLength = max; i.placeholder = placeholder;
