@@ -71,9 +71,9 @@ function camp(id, years, cap, open, when = null) {
 export const isCamp = (e) => Boolean(e && e.kind === 'camp');
 
 const CAMP_DEC = {
-  start: '2026-12-15', end: '2026-12-17',
-  dates: { es: '15, 16 y 17 de diciembre', en: 'December 15, 16 & 17' },
-  short: { es: '15–17 DIC', en: 'DEC 15–17' },
+  start: '2026-12-21', end: '2026-12-23',
+  dates: { es: '21, 22 y 23 de diciembre', en: 'December 21, 22 & 23' },
+  short: { es: '21–23 DIC', en: 'DEC 21–23' },
   time: { es: '11 am a 2 pm', en: '11 am to 2 pm' },
   // No place here: this file is public. Coach (2026-12-01): the park only goes in the
   // details email after paying (Datos del pago, admin page).
@@ -81,12 +81,12 @@ const CAMP_DEC = {
   bring: { es: ['Tu propia hidratación (agua o bebida)', 'Ropa de fútbol'],
            en: ['Your own drinks (water or a sports drink)', 'Soccer clothes'] },
   // Coach, 2026-12-01: refunds "Sí, 10 días" — read as up to 10 days before the camp.
-  refund: { es: 'Reembolso si cancelas hasta el 5 de diciembre (10 días antes del camp).',
-            en: 'Refund if you cancel by December 5 (10 days before the camp).' },
+  refund: { es: 'Reembolso si cancelas hasta el 11 de diciembre (10 días antes del camp).',
+            en: 'Refund if you cancel by December 11 (10 days before the camp).' },
 };
 
 export const EVENTS = [
-  /* BE PRO Camp, 15, 16 y 17 de diciembre, 11 a 2 pm (park: private, details email only).
+  /* BE PRO Camp, 21, 22 y 23 de diciembre (moved from 15–17, coach 2026-12-02), 11 a 2 pm (park: private, details email only).
      Two groups of 40, first come first serve, boys and girls
      (coach, 2026-11-28: "40 (2009, 2010 & 2011) / 40 (2012, 2013 & 2014)"). */
   camp('camp-1', [2009, 2011], 40, true, CAMP_DEC),
