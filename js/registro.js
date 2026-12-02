@@ -79,7 +79,11 @@ function init() {
   // camp groups, with an intro written for the camp.
   const campPage = location.pathname.replace(/\/+$/, '').endsWith('/camp') ||
     new URLSearchParams(location.search).has('camp');
-  const openEvents = EVENTS.filter((e) => isOpen(e) && (!campPage || isCamp(e)));
+  // /registro is for the scouting events only and /camp for the camp only
+  // (Frank, 2026-12-01), so nobody mixes the long form and the short one.
+  const openEvents = EVENTS.filter((e) => isOpen(e) && (campPage ? isCamp(e) : !isCamp(e)));
+  // On /registro, a pointer to /camp while the camp takes sign-ups.
+  if (!campPage && EVENTS.some((e) => isOpen(e) && isCamp(e))) $('rgCampLink').hidden = false;
   if (campPage) {
     const swap = (sel, attr, key) => { const el = document.querySelector(sel); if (el) { el.setAttribute(attr, key);
       if (attr === 'data-i18n-html') el.innerHTML = t(key); else el.textContent = t(key); } };

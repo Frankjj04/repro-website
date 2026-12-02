@@ -282,3 +282,8 @@ input[readonly] { opacity: 0.75; }
 /* "Pagar ahora" on the thank-you screen (camp). */
 .rg-done-pay { margin: 0.4rem 0 1.4rem; display: grid; gap: 0.6rem; justify-items: center; }
 .rg-done-pay #rgDonePayBtns { display: grid; gap: 0.6rem; justify-items: center; }
+
+/* /registro → /camp pointer (Frank, 2026-12-01). */
+.rg-camp-link { margin: 1.2rem 0 0; text-align: center; color: var(--text-muted, #9aa3b8); }
+.rg-camp-link a { color: var(--orange, #FF6B1A); font-weight: 600; text-decoration: none; }
+.rg-camp-link a:hover { text-decoration: underline; }
