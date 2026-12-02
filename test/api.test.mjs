@@ -1290,7 +1290,8 @@ await test('the 2027 birth years come from the ages on the coach\'s chart', () =
   const by = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
   assert.deepEqual(by['2027-01-colegio'].years, [2007, 2011]);     // 16–20
   assert.deepEqual(by['2027-02-mls'].years, [2014, 2015]);         // "solo 2014s y 2015s"
-  assert.deepEqual(by['2027-02-femenil'].years, [2006, 2009]);     // 18–21
+  assert.deepEqual(by['2027-02-femenil'].years, [2005, 2009]);     // "mujeres del 2009 al 2005"
+  assert.equal(by['2026-12-femenil'].open, false, 'December women\'s event removed');
   assert.deepEqual(by['2027-03-ligamx'].years, [2008, 2011]);      // 16–19
   assert.deepEqual(by['2027-03-expansion'].years, [2006, 2009]);   // 18–21
   assert.deepEqual(by['2027-04-europa'].years, [2008, 2011]);      // 16–19

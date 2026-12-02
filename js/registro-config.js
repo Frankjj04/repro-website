@@ -130,10 +130,10 @@ export const EVENTS = [
   /* Coach, 2026-11-26: "Liga MX Femenil", 8 y 9 de diciembre (coach corrected it the same day; first said 9 y 10), Ed Fountain
      Park, born 2005–2008 (18–21 counted in 2026). Girls only: the coach picks
      who is invited, so the form needs no new question. */
-  /* Coach, 2026-12-01: moved to 12 y 13 de diciembre, 11 am a 2 pm, "mujeres
-     del 2009 al 2005" (17–21 counted in 2026). Same id, so the price, link and
-     venue saved in Datos del pago, and anyone already signed up, carry over. */
-  ev('2026-12-femenil', '2026-12-12', '2026-12-13', 'Liga MX Femenil', [17, 21], 'Liga MX Femenil', true),
+  /* Coach, 2026-12-01: "Quita el de diciembre por fa" — the women's event is
+     only the February one now. Kept, closed and off the public pages, only so
+     anybody who already signed up still shows with its name on the admin page. */
+  { ...ev('2026-12-femenil', '2026-12-08', '2026-12-09', 'Liga MX Femenil', [18, 21], 'Liga MX Femenil', false), dropped: true },
 
   /* 2027 — the coach's new flyer (2026-12-01, "Así por fa y de una"): six
      events, January to April; May and June are free months. Ids never change
@@ -142,7 +142,8 @@ export const EVENTS = [
   ev('2027-01-colegio',   '2027-01-26', '2027-01-27', { es: 'Colegio USA', en: 'College USA' }, [16, 20], 'High School / NCAA', true),
   // "MLS solo para 2014s y 2015s" — 12–13 counted in 2027.
   ev('2027-02-mls',       '2027-02-16', '2027-02-17', 'MLS', [12, 13], 'MLS NEXT', true),
-  ev('2027-02-femenil',   '2027-02-23', '2027-02-24', 'Liga MX Femenil', [18, 21], 'Liga MX Femenil', true),
+  // "Mujeres del 2009 al 2005" (coach, 2026-12-01): 18–22 counted in 2027.
+  ev('2027-02-femenil',   '2027-02-23', '2027-02-24', 'Liga MX Femenil', [18, 22], 'Liga MX Femenil', true),
   ev('2027-03-ligamx',    '2027-03-16', '2027-03-17', 'Liga MX', [16, 19], 'Sub-17 a Sub-21', true),
   ev('2027-03-expansion', '2027-03-23', '2027-03-24', 'Expansión + 2ª Premier', [18, 21], 'Expansión MX / 2ª Premier', true),
   ev('2027-04-europa',    '2027-04-20', '2027-04-21', { es: 'Europa', en: 'Europe' }, [16, 19],
