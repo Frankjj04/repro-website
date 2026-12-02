@@ -155,13 +155,13 @@ function initNavbarScroll() {
 
 /* ===================== ACTIVE NAV LINK ===================== */
 function setActiveLink() {
-  const file = window.location.pathname.split('/').pop() || 'index.html';
+  // Short links (/events, /camp) and .html ones name the same page.
+  const page = (x) => (String(x).split('?')[0].split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
+  const here = page(window.location.pathname);
   document.querySelectorAll('.nav-links a, .mobile-nav a').forEach(a => {
     const href = a.getAttribute('href') || '';
-    const match = href === file ||
-      (file === '' && href === 'index.html') ||
-      (file === 'index.html' && (href === './' || href === 'index.html'));
-    a.classList.toggle('active', match);
+    if (a.classList.contains('nav-cta') || href.startsWith('#')) return;
+    a.classList.toggle('active', page(href === './' ? 'index' : href) === here);
   });
 }
 

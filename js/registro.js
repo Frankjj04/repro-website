@@ -89,6 +89,8 @@ function init() {
     swap('[data-i18n="rg_events_sub"]', 'data-i18n', 'rg_camp_events_sub');
     swap('[data-i18n="rg_events_help"]', 'data-i18n', 'rg_camp_events_help');
     document.title = 'BE PRO Camp — Registro | BE PRO Futbol';
+    // Menu and breadcrumb: on /camp, Camp is the page you are on.
+    swap('.breadcrumb span[data-i18n="nav_register"]', 'data-i18n', 'nav_camp_crumb');
   }
   if (!openEvents.length) {
     form.hidden = true;

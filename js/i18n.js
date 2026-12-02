@@ -331,6 +331,8 @@ const BEPRO_TRANSLATIONS = {
 
     /* ── REGISTRATION (registro.html) ── */
     nav_register: 'Register',
+    nav_camp: 'Camp',
+    nav_camp_crumb: 'Camp',
     rg_hero_h1: 'PLAYER <span style="color:var(--orange);">REGISTRATION</span>',
     rg_hero_p: 'Our scouting events are by selection only. Send your information and, if you have one, your video: we evaluate every registration individually and contact selected players directly.',
     rg_event: 'Event',
@@ -920,6 +922,8 @@ const BEPRO_TRANSLATIONS = {
 
     /* ── REGISTRATION (registro.html) ── */
     nav_register: 'Registro',
+    nav_camp: 'Camp',
+    nav_camp_crumb: 'Camp',
     rg_hero_h1: 'REGISTRO DE <span style="color:var(--orange);">JUGADORES</span>',
     rg_hero_p: 'Nuestros eventos de scouting son solo por selección. Envía tu información y, si lo tienes, tu video: evaluamos cada registro de forma individual y contactamos directamente a los jugadores seleccionados.',
     rg_event: 'Evento',
