@@ -261,7 +261,11 @@
 input[readonly] { opacity: 0.75; }
 @media (max-width: 700px) {
   /* Six or more dates: two small cards per row instead of one long column. */
-  .rg-events-grid { grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+  /* minmax(0, …): a long line wraps instead of pushing the card off the screen. */
+  .rg-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+  .rg-event-years span { white-space: normal; }
+  /* Two cards or fewer (the camp's groups): one per row, full width. */
+  .rg-events-grid:not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 1fr); }
   .rg-event-card { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 0.85rem 0.8rem; gap: 0.3rem; }
   .rg-event-card > * { flex: none; }
   .rg-event-dates { font-size: 1.15rem; padding-right: 1.6rem; }
