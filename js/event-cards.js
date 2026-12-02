@@ -39,7 +39,7 @@ const campText = () => {
 /* One compact line per event for the home page halves: date, name, ages. */
 function row(e, extra) {
   const r = el('a', 'bp-row');
-  r.href = isCamp(e) ? 'registro.html' : 'events.html';
+  r.href = isCamp(e) ? '/camp' : 'events.html';
   const main = el('div', 'bp-row-main');
   main.append(el('strong', null, name(e)), el('span', null, ages(e)));
   if (extra) main.append(el('span', 'bp-row-cap', extra));
@@ -69,7 +69,7 @@ function campCards(box, text) {
     if (c.bring) ul.append(el('li', 'ev26-div', t('camp_bring')));
     if (c.refund) ul.append(el('li', 'ev26-div', c.refund[lang()]));
     const btn = full.has(c.id) ? el('span', 'cal-tag', t('camp_full')) : cta(true);
-    if (!full.has(c.id)) btn.textContent = t('split_camp_btn');
+    if (!full.has(c.id)) { btn.textContent = t('split_camp_btn'); btn.href = '/camp'; }
     card.append(el('div', 'ev26-date', c.dates[lang()]), el('div', 'ev26-years', ages(c)), ul, btn);
     return card;
   }));

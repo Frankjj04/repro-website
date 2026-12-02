@@ -104,6 +104,10 @@
     {
       "source": "/terminos",
       "destination": "/terminos.html"
+    },
+    {
+      "source": "/camp",
+      "destination": "/registro.html"
     }
   ]
 }

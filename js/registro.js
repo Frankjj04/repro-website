@@ -75,7 +75,21 @@ function init() {
 
   let lastError = null;          // [field, key] — re-translated on language change
 
-  const openEvents = EVENTS.filter((e) => isOpen(e));
+  // bepro.futbol/camp (coach, 2026-12-01): the same form, showing only the
+  // camp groups, with an intro written for the camp.
+  const campPage = location.pathname.replace(/\/+$/, '').endsWith('/camp') ||
+    new URLSearchParams(location.search).has('camp');
+  const openEvents = EVENTS.filter((e) => isOpen(e) && (!campPage || isCamp(e)));
+  if (campPage) {
+    const swap = (sel, attr, key) => { const el = document.querySelector(sel); if (el) { el.setAttribute(attr, key);
+      if (attr === 'data-i18n-html') el.innerHTML = t(key); else el.textContent = t(key); } };
+    swap('[data-i18n-html="rg_hero_h1"]', 'data-i18n-html', 'rg_camp_hero_h1');
+    swap('[data-i18n="rg_hero_p"]', 'data-i18n', 'rg_camp_hero_p');
+    swap('[data-i18n-html="rg_events_title"]', 'data-i18n-html', 'rg_camp_events_title');
+    swap('[data-i18n="rg_events_sub"]', 'data-i18n', 'rg_camp_events_sub');
+    swap('[data-i18n="rg_events_help"]', 'data-i18n', 'rg_camp_events_help');
+    document.title = 'BE PRO Camp — Registro | BE PRO Futbol';
+  }
   if (!openEvents.length) {
     form.hidden = true;
     $('rgClosed').hidden = false;
@@ -154,7 +168,9 @@ function init() {
   /* Only the camp picked: the short form (coach, 2026-12-01). A parent fills
      it, so the parent's block, email and signature always show, and the
      scouting questions hide. Camp plus a scouting date: the full form. */
-  const campOnly = () => picked.size > 0 && [...picked].every((id) => isCamp(EVENTS.find((x) => x.id === id)));
+  // On /camp only camp groups are offered, so the short form shows from the start.
+  const campOnly = () => (campPage && picked.size === 0) ||
+    (picked.size > 0 && [...picked].every((id) => isCamp(EVENTS.find((x) => x.id === id))));
   // Section titles: [full form, camp form]. The camp's are renumbered 1–6.
   const LEGENDS = { 1: ['rg_s1', 'rg_c1'], 2: ['rg_s2', 'rg_c2'], 5: ['rg_s5', 'rg_c3'],
     6: ['rg_s6', 'rg_c4'], 7: ['rg_s7', 'rg_c5'], 9: ['rg_s9', 'rg_c6'] };
