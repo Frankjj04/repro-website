@@ -578,6 +578,50 @@ await test('a full camp has its own message on the sign-up page, in both languag
   }
 });
 
+console.log('camp short form');
+const campKid = (o = {}) => ({ events: ['camp-2'], name: 'Niña Camp', dob: '2013-05-05',
+  positionPrimary: 'CM', positionSecondary: 'ST', parentName: 'Ana Pérez', parentPhone: '702 555 0199',
+  parentEmail: 'Ana@Ejemplo.com', emergencyName: 'Luis Pérez', emergencyPhone: '702 555 0100',
+  emergencyRelationship: 'Papá', medical: 'Asma', waiverAccepted: true, signatureName: 'Ana Pérez',
+  parentConfirm: true, website: '', ...o });
+
+await test('camp only: the short form is enough — no photo, club, passport, height or scout questions (coach, 2026-12-01)', () => {
+  const r = validateApplication(campKid());
+  assert.equal(r.error, undefined, r.error);
+  const a = r.application;
+  assert.equal(a.camp, true);
+  assert.equal(a.email, 'ana@ejemplo.com', 'everything goes to the parent');
+  assert.equal(a.phone, '7025550199');
+  assert.equal(a.strongLeg, '');
+  assert.equal(a.consentShare, false, 'never shared with scouts');
+  assert.equal(a.parentConfirmed, true);
+  assert.equal(a.guardianName, 'Ana Pérez');
+  assert.deepEqual(a.profile, { camp: true, medical: 'Asma' });
+});
+
+await test('camp only: each required piece is asked for, in order', () => {
+  const cases = [['positionSecondary', 'position_secondary'], ['parentName', 'parent_name'], ['parentPhone', 'parent_phone'],
+    ['emergencyName', 'emergency_name'], ['emergencyRelationship', 'emergency_relationship'],
+    ['signatureName', 'signature'], ['parentEmail', 'parent_email']];
+  for (const [k, code] of cases) assert.equal(validateApplication(campKid({ [k]: '' })).code, code, k);
+  assert.equal(validateApplication(campKid({ waiverAccepted: false })).code, 'waiver');
+  assert.equal(validateApplication(campKid({ parentConfirm: false })).code, 'parent_confirm');
+  assert.equal(validateApplication(campKid({ dob: '2010-01-01' })).code, 'event_age', 'wrong camp group');
+  assert.equal(validateApplication(campKid({ medical: '' })).application.profile.medical, '', 'medical is optional');
+});
+
+await test('camp plus a scouting date still needs the full form', () => {
+  const r = validateApplication(campKid({ events: ['camp-1', '2027-01-colegio'], dob: '2010-05-05' }));
+  assert.equal(r.code, 'birthplace');
+});
+
+await test('every camp-only field on the page has its words in both languages', () => {
+  const src = readFileSync(new URL('../js/i18n.js', import.meta.url), 'utf8');
+  for (const k of ['rg_c1', 'rg_c2', 'rg_c3', 'rg_c4', 'rg_c5', 'rg_c6', 'rg_parent_help_camp', 'rg_medical', 'rg_medical_help']) {
+    assert.equal(src.split('    ' + k + ':').length - 1, 2, k);
+  }
+});
+
 await test('a name with html in it cannot break out into the email', () => {
   const mail = buildInvite(invitee({ name: '<script>alert(1)</script> Pérez' }));
   assert.equal(mail.html.includes('<script>'), false);

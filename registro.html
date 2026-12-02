@@ -91,7 +91,7 @@
 
 
       <fieldset class="rg-block">
-        <legend data-i18n="rg_s1">1 · Información personal</legend>
+        <legend id="rgLeg1" data-i18n="rg_s1">1 · Información personal</legend>
         <div class="form-group" data-field="name">
           <label for="rgName" data-i18n="rg_name"></label>
           <input type="text" id="rgName" name="name" maxlength="100" autocomplete="name" required />
@@ -101,12 +101,12 @@
           <label for="rgDob" data-i18n="rg_dob"></label>
           <input type="date" id="rgDob" name="dob" autocomplete="bday" required />
         </div>
-        <div class="form-group" data-field="nationalities">
+        <div class="form-group rg-scout-only" data-field="nationalities">
           <label for="rgNat" data-i18n="rg_nat"></label>
           <input type="text" id="rgNat" name="nationalities" maxlength="120" data-i18n-placeholder="rg_ph_nat" required />
         </div>
         </div>
-        <div class="form-row">
+        <div class="form-row rg-scout-only">
           <div class="form-group" data-field="birthplace">
             <label for="rgBirthplace" data-i18n="rg_birthplace">Lugar de nacimiento *</label>
             <input type="text" id="rgBirthplace" name="birthplace" maxlength="120" data-i18n-placeholder="rg_ph_birthplace" placeholder="Ciudad, país" required />
@@ -116,7 +116,7 @@
             <input type="text" id="rgResidence" name="residence" maxlength="120" data-i18n-placeholder="rg_ph_residence" required />
           </div>
         </div>
-        <div class="form-row">
+        <div class="form-row rg-scout-only">
         <div class="form-group" data-field="height">
           <label for="rgHeight" data-i18n="rg_height"></label>
           <input type="text" id="rgHeight" name="height" maxlength="10" data-i18n-placeholder="rg_ph_height" inputmode="decimal" required />
@@ -128,7 +128,7 @@
           <small class="rg-help" data-i18n="rg_weight_help"></small>
         </div>
         </div>
-        <div class="form-group" data-field="strong_leg">
+        <div class="form-group rg-scout-only" data-field="strong_leg">
           <span class="rg-label" id="rgLegLbl" data-i18n="rg_leg">Pierna hábil *</span>
           <div class="rg-choices" role="radiogroup" aria-labelledby="rgLegLbl">
             <label class="rg-choice"><input type="radio" name="strongLeg" value="right" /> <span data-i18n="rg_right">Derecha</span></label>
@@ -136,7 +136,7 @@
             <label class="rg-choice"><input type="radio" name="strongLeg" value="both" /> <span data-i18n="rg_both">Ambas</span></label>
           </div>
         </div>
-        <div class="form-group" data-field="photo">
+        <div class="form-group rg-scout-only" data-field="photo">
           <span class="rg-label" data-i18n="rg_photo">Foto de tu cara *</span>
           <div class="rg-photo">
             <div class="rg-photo-preview" id="rgPhotoPreview" aria-hidden="true">
@@ -153,7 +153,7 @@
       </fieldset>
 
       <fieldset class="rg-block">
-        <legend data-i18n="rg_s2">2 · Información futbolística</legend>
+        <legend id="rgLeg2" data-i18n="rg_s2">2 · Información futbolística</legend>
         <div class="form-row">
           <div class="form-group" data-field="position_primary">
             <label for="rgPos1" data-i18n="rg_pos1">Posición principal *</label>
@@ -165,50 +165,50 @@
           </div>
         </div>
         <div class="form-row">
-        <div class="form-group" data-field="club">
+        <div class="form-group rg-scout-only" data-field="club">
           <label for="rgClub" data-i18n="rg_club"></label>
           <input type="text" id="rgClub" name="club" maxlength="120" data-i18n-placeholder="rg_ph_club" required />
         </div>
-        <div class="form-group" data-field="last_club">
+        <div class="form-group rg-scout-only" data-field="last_club">
           <label for="rgLastClub" data-i18n="rg_last_club"></label>
           <input type="text" id="rgLastClub" name="lastClub" maxlength="120" data-i18n-placeholder="rg_ph_last_club" />
         </div>
         </div>
         <div class="form-row">
-        <div class="form-group" data-field="level">
+        <div class="form-group rg-scout-only" data-field="level">
           <label for="rgLevel" data-i18n="rg_level"></label>
           <select id="rgLevel" name="level" required></select>
         </div>
-        <div class="form-group" data-field="years_exp">
+        <div class="form-group rg-scout-only" data-field="years_exp">
           <label for="rgYearsExp" data-i18n="rg_years_exp"></label>
           <input type="text" id="rgYearsExp" name="yearsExp" maxlength="2" inputmode="numeric" placeholder="0" required />
         </div>
         </div>
-        <div class="form-group" data-field="level_other" hidden id="rgLevelOtherGroup">
+        <div class="form-group rg-scout-only" data-field="level_other" hidden id="rgLevelOtherGroup">
           <label for="rgLevelOther" data-i18n="rg_level_other"></label>
           <input type="text" id="rgLevelOther" name="levelOther" maxlength="80" />
         </div>
-        <div class="form-group" data-field="contract">
+        <div class="form-group rg-scout-only" data-field="contract">
           <span class="rg-label" id="rgLbl_contract" data-i18n="rg_contract"></span>
           <div class="rg-choices" role="radiogroup" aria-labelledby="rgLbl_contract">
             <label class="rg-choice"><input type="radio" name="contract" value="yes" /> <span data-i18n="rg_yes">Sí</span></label>
             <label class="rg-choice"><input type="radio" name="contract" value="no" /> <span data-i18n="rg_no">No</span></label>
           </div>
         </div>
-        <div class="form-group" data-field="pro_academy">
+        <div class="form-group rg-scout-only" data-field="pro_academy">
           <span class="rg-label" id="rgLbl_proAcademy" data-i18n="rg_pro_academy"></span>
           <div class="rg-choices" role="radiogroup" aria-labelledby="rgLbl_proAcademy">
             <label class="rg-choice"><input type="radio" name="proAcademy" value="yes" /> <span data-i18n="rg_yes">Sí</span></label>
             <label class="rg-choice"><input type="radio" name="proAcademy" value="no" /> <span data-i18n="rg_no">No</span></label>
           </div>
         </div>
-        <div class="form-group" data-field="pro_academy_name" hidden id="rgProAcademyGroup">
+        <div class="form-group rg-scout-only" data-field="pro_academy_name" hidden id="rgProAcademyGroup">
           <label for="rgProAcademyName" data-i18n="rg_pro_academy_name"></label>
           <input type="text" id="rgProAcademyName" name="proAcademyName" maxlength="120" />
         </div>
       </fieldset>
 
-      <fieldset class="rg-block">
+      <fieldset class="rg-block rg-scout-only">
         <legend data-i18n="rg_s3">3 · Disponibilidad y oportunidades</legend>
         <div class="form-group" data-field="relocate">
           <span class="rg-label" id="rgLbl_relocate" data-i18n="rg_relocate"></span>
@@ -247,7 +247,7 @@
         </div>
       </fieldset>
 
-      <fieldset class="rg-block">
+      <fieldset class="rg-block rg-scout-only">
         <legend data-i18n="rg_s4">4 · Información académica</legend>
         <p class="rg-help" data-i18n="rg_school_note"></p>
         <div class="form-row">
@@ -275,8 +275,8 @@
       </fieldset>
 
       <fieldset class="rg-block">
-        <legend data-i18n="rg_s5">5 · Contacto y material</legend>
-        <div class="form-row">
+        <legend id="rgLeg5" data-i18n="rg_s5">5 · Contacto y material</legend>
+        <div class="form-row rg-scout-only">
           <div class="form-group" data-field="phone">
             <label for="rgPhone" data-i18n="rg_phone">Teléfono / WhatsApp del jugador *</label>
             <input type="tel" id="rgPhone" name="phone" autocomplete="tel" maxlength="25" placeholder="+1 702 555 0100" required />
@@ -301,7 +301,7 @@
             </div>
           </div>
         </div>
-        <div class="form-group" data-field="video_url">
+        <div class="form-group rg-scout-only" data-field="video_url">
           <label for="rgVideo" data-i18n="rg_video">Link de tu video de jugadas</label>
           <input type="url" id="rgVideo" name="videoUrl" inputmode="url" maxlength="500" placeholder="https://youtube.com/…" />
           <small class="rg-help" data-i18n="rg_video_help">Opcional. Pega el link de YouTube, Hudl, Google Drive u otro. No subas el video.</small>
@@ -310,7 +310,7 @@
             <span data-i18n="rg_video_wa">¿Problemas con el link? Mándanos tu video por WhatsApp</span>
           </a>
         </div>
-        <div class="form-group" data-field="instagram">
+        <div class="form-group rg-scout-only" data-field="instagram">
           <label for="rgInstagram" data-i18n="rg_instagram">Instagram del jugador</label>
           <input type="text" id="rgInstagram" name="instagram" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@tunombre" />
           <small class="rg-help" data-i18n="rg_social_help">Opcional.</small>
@@ -318,7 +318,7 @@
       </fieldset>
 
       <fieldset class="rg-block">
-        <legend data-i18n="rg_s6">6 · Contacto de emergencia</legend>
+        <legend id="rgLeg6" data-i18n="rg_s6">6 · Contacto de emergencia</legend>
         <label class="rg-agree rg-em-same" id="rgEmSameWrap" hidden>
           <input type="checkbox" id="rgEmSame" />
           <span data-i18n="rg_em_same">Es el mismo papá, mamá o tutor de arriba</span>
@@ -337,10 +337,15 @@
             <input type="text" id="rgEmRel" name="emergencyRelationship" maxlength="60" data-i18n-placeholder="rg_ph_rel" placeholder="Ej. Mamá" required />
           </div>
         </div>
+        <div class="form-group rg-camp-only" data-field="medical">
+          <label for="rgMedical" data-i18n="rg_medical">Alergias o algo médico que debamos saber</label>
+          <textarea id="rgMedical" name="medical" maxlength="300" rows="2"></textarea>
+          <small class="rg-help" data-i18n="rg_medical_help">Opcional. Por ejemplo: asma, alergias, medicinas.</small>
+        </div>
       </fieldset>
 
       <fieldset class="rg-block">
-        <legend data-i18n="rg_s7">7 · Descargo de responsabilidad</legend>
+        <legend id="rgLeg7" data-i18n="rg_s7">7 · Descargo de responsabilidad</legend>
         <p class="rg-help" data-i18n="rg_waiver_note">El descargo está en inglés.</p>
         <div class="rg-waiver" tabindex="0" lang="en">
           <h4>WAIVER</h4>
@@ -375,7 +380,7 @@
         </div>
       </fieldset>
 
-      <fieldset class="rg-block">
+      <fieldset class="rg-block rg-scout-only">
         <legend data-i18n="rg_s8">8 · Autorización para compartir</legend>
         <div class="rg-consent" data-i18n-html="rg_consent_html">
           <p>BE PRO Futbol conecta jugadores con clubes, entrenadores, scouts, universidades y agencias.</p>
@@ -390,7 +395,7 @@
       </fieldset>
 
       <fieldset class="rg-block">
-        <legend data-i18n="rg_s9">9 · Firma</legend>
+        <legend id="rgLeg9" data-i18n="rg_s9">9 · Firma</legend>
         <div class="form-group" data-field="signature">
           <label for="rgSignature" id="rgSignLabel" data-i18n="rg_sign">Firma: escribe tu nombre completo *</label>
           <input type="text" id="rgSignature" name="signatureName" class="rg-signature" maxlength="100" autocomplete="off" required />
@@ -404,7 +409,7 @@
           <div class="form-group" data-field="parent_email">
             <label for="rgParentEmail" data-i18n="rg_parent_email">Correo del papá, mamá o tutor *</label>
             <input type="email" id="rgParentEmail" name="parentEmail" maxlength="120" autocomplete="off" />
-            <small class="rg-help" data-i18n="rg_parent_help">Este registro lo tiene que llenar un adulto. Usaremos este correo solo para confirmar el permiso.</small>
+            <small class="rg-help" id="rgParentHelp" data-i18n="rg_parent_help">Este registro lo tiene que llenar un adulto. Usaremos este correo solo para confirmar el permiso.</small>
           </div>
           <div class="form-group" data-field="parent_confirm">
             <label class="rg-agree">

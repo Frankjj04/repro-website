@@ -269,3 +269,9 @@ input[readonly] { opacity: 0.75; }
   .rg-event-years { font-size: 0.72rem; }
   .rg-event-pick { margin-top: 0.3rem; }
 }
+
+/* BE PRO Camp only: the short form (coach, 2026-12-01). js/registro.js puts
+   .rg-camp on the form when every date picked is a camp. */
+.rg-form.rg-camp .rg-scout-only { display: none !important; }
+.rg-form:not(.rg-camp) .rg-camp-only { display: none !important; }
+.rg-form .form-group textarea { min-height: 80px; }

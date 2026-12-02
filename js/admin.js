@@ -625,12 +625,14 @@ function openPanel(id) {
       ['TikTok', a.tiktok ? '@' + a.tiktok : '', a.tiktok ? 'https://tiktok.com/@' + a.tiktok : ''],
     ]],
     ['Emergencia y registro', [
+      // Camp short form (coach, 2026-12-01): allergies, asthma, medication.
+      ['⚕ Alergias / salud', p.camp ? (p.medical || 'Nada') : p.medical],
       ['Contacto de emergencia', a.emergencyName + (a.emergencyRelationship ? ' (' + a.emergencyRelationship + ')' : '')],
       ['Tel. de emergencia', a.emergencyPhone, 'tel:' + a.emergencyPhone],
       ['Firma', a.signatureName ? a.signatureName + (a.guardianName ? ' (padre, madre o tutor)' : '') : '—'],
       ['Descargo aceptado', fmtDate(a.waiverAcceptedAt)],
       ...(a.parentEmail
-        ? [['Correo del tutor (menor de 13)', a.parentEmail, 'mailto:' + a.parentEmail],
+        ? [['Correo del papá, mamá o tutor', a.parentEmail, 'mailto:' + a.parentEmail],
            ['Permiso del tutor', a.parentConfirmedAt ? fmtDate(a.parentConfirmedAt) : 'Pendiente']]
         : []),
       ['Registrado', fmtDate(a.createdAt)],
@@ -1847,6 +1849,7 @@ $('adCsv').addEventListener('click', () => {
     ['Peso', (a) => a.weight],
     ['MLS NEXT', (a) => (a.mlsNext ? 'Sí' : 'No')],
     ['Pierna hábil', (a) => LEG_LABEL[a.strongLeg]],
+    ['Alergias / salud', (a) => a.profile.medical || ''],
     ['Posición principal', (a) => a.positionPrimary],
     ['Posición secundaria', (a) => a.positionSecondary],
     ['Club actual', (a) => a.profile.club],

@@ -91,7 +91,7 @@ function init() {
   if (openEvents.some(isCamp)) {
     fetch('/api/register?full').then((r) => (r.ok ? r.json() : {})).then((d) => {
       (d.full || []).forEach((id) => { full.add(id); picked.delete(id); });
-      if (full.size) renderEventCards();
+      if (full.size) { renderEventCards(); updateMode(); }
     }).catch(() => {});
   }
   const fits = (e, dob) => {
@@ -147,12 +147,28 @@ function init() {
       ...(both ? [head('rg_group_camp', 'rg-group-camp')] : []), ...camp.map(card));
   }
 
+  /* Only the camp picked: the short form (coach, 2026-12-01). A parent fills
+     it, so the parent's block, email and signature always show, and the
+     scouting questions hide. Camp plus a scouting date: the full form. */
+  const campOnly = () => picked.size > 0 && [...picked].every((id) => isCamp(EVENTS.find((x) => x.id === id)));
+  // Section titles: [full form, camp form]. The camp's are renumbered 1–6.
+  const LEGENDS = { 1: ['rg_s1', 'rg_c1'], 2: ['rg_s2', 'rg_c2'], 5: ['rg_s5', 'rg_c3'],
+    6: ['rg_s6', 'rg_c4'], 7: ['rg_s7', 'rg_c5'], 9: ['rg_s9', 'rg_c6'] };
+  function updateMode() {
+    const camp = campOnly();
+    form.classList.toggle('rg-camp', camp);
+    for (const [n, keys] of Object.entries(LEGENDS)) setKey($('rgLeg' + n), keys[camp ? 1 : 0]);
+    setKey($('rgParentHelp'), camp ? 'rg_parent_help_camp' : 'rg_parent_help');
+    updateGuardian();
+  }
+
   $('rgEventCards').addEventListener('click', (e) => {
     const card = e.target.closest('.rg-event-card');
     if (!card || card.classList.contains('rg-event-off')) return;
     const id = card.dataset.event;
     picked.has(id) ? picked.delete(id) : picked.add(id);
     renderEventCards();
+    updateMode();
     if (lastError && lastError[0] === 'event') clearError();
   });
 
@@ -223,7 +239,7 @@ function init() {
     el.textContent = t(key);
   }
   function updateGuardian() {
-    const minor = isMinor();
+    const minor = isMinor() || campOnly();
     // Under 18: the parent's name and phone, so the invitation reaches them too.
     $('rgParentBlock').hidden = !minor;
     $('rgEmSameWrap').hidden = !minor;
@@ -236,7 +252,7 @@ function init() {
     setKey($('rgSignHelp'), minor ? 'rg_sign_help_minor' : 'rg_sign_help');
 
     // Under 13 the parent's own email and a plain statement that it is them.
-    const child = isChild();
+    const child = isChild() || campOnly();
     $('rgChildBlock').hidden = !child;
     $('rgParentEmail').required = child;
     if (!child) { $('rgParentEmail').value = ''; $('rgParentConfirm').checked = false; }
@@ -388,6 +404,7 @@ function init() {
       emergencyName: v('emergencyName'),
       emergencyPhone: v('emergencyPhone'),
       emergencyRelationship: v('emergencyRelationship'),
+      medical: v('medical'),
       waiverAccepted: $('rgWaiver').checked,
       consentShare: $('rgConsent').checked,
       signatureName: v('signatureName'),
@@ -410,6 +427,21 @@ function init() {
     badEvent = null;
     const wrong = openEvents.find((e) => b.events.includes(e.id) && !fits(e, b.dob));
     if (wrong) { badEvent = wrong.id; return 'event_age'; }
+    if (campOnly()) {
+      // Same order as campApplication() in lib/validate.js.
+      if (!b.positionPrimary) return 'position_primary';
+      if (!b.positionSecondary) return 'position_secondary';
+      if (!b.parentName) return 'parent_name';
+      if (digits(b.parentPhone) < 7 || digits(b.parentPhone) > 15) return 'parent_phone';
+      if (!b.emergencyName) return 'emergency_name';
+      if (digits(b.emergencyPhone) < 7 || digits(b.emergencyPhone) > 15) return 'emergency_phone';
+      if (!b.emergencyRelationship) return 'emergency_relationship';
+      if (!b.waiverAccepted) return 'waiver';
+      if (!b.signatureName) return 'signature';
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(b.parentEmail)) return 'parent_email';
+      if (!b.parentConfirm) return 'parent_confirm';
+      return null;
+    }
     if (!b.birthplace) return 'birthplace';
     if (!b.nationalities) return 'nationalities';
     if (!b.residence) return 'residence';
@@ -489,7 +521,8 @@ function init() {
       form.hidden = true;
       // Nothing to chase when they gave a link; when they did not, this is the
       // moment they are most likely to send the video.
-      const noVideo = !$('rgVideo').value.trim();
+      // The camp's short form asks for no video.
+      const noVideo = !$('rgVideo').value.trim() && !campOnly();
       $('rgDoneVideo').hidden = !noVideo;
       $('rgDoneWa').hidden = !noVideo;
       // Camp sign-ups are not reviewed: the payment link goes out straight
@@ -506,7 +539,7 @@ function init() {
     const code = data.code || data.error;
     if (code === 'event_age') badEvent = data.event || null;
     if (code === 'duplicate') dupEvents = data.events || [];
-    if (code === 'camp_full' && data.event) { full.add(data.event); picked.delete(data.event); renderEventCards(); }
+    if (code === 'camp_full' && data.event) { full.add(data.event); picked.delete(data.event); renderEventCards(); updateMode(); }
     const hit = REFUSALS[code];
     showError(...(hit || [null, 'rg_err_server_error']));
   });
@@ -536,6 +569,7 @@ function init() {
   });
 
   renderOptions();
+  updateMode();
   updateFollowUps();
   updateGuardian();
   updateDate();

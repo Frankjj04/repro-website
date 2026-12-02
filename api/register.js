@@ -57,10 +57,14 @@ export default async function handler(req, res) {
   const { application: a, code, error, event } = validateApplication(req.body);
   if (error) return res.status(400).json({ error: 'invalid', code, message: error, ...(event ? { event } : {}) });
 
-  // Every player sends a headshot so the coach can put a face to the name.
-  if (!req.body.photo) return res.status(400).json({ error: 'invalid', code: 'photo_missing', message: 'A headshot is required.' });
-  const photo = decodePhoto(req.body.photo);
-  if (photo.code) return res.status(400).json({ error: 'invalid', code: photo.code, message: 'The headshot could not be used.' });
+  // Every scouting player sends a headshot so the coach can put a face to the
+  // name. The camp's short form has none (coach, 2026-12-01).
+  let photo = { buf: null, type: 'image/jpeg' };
+  if (!a.camp) {
+    if (!req.body.photo) return res.status(400).json({ error: 'invalid', code: 'photo_missing', message: 'A headshot is required.' });
+    photo = decodePhoto(req.body.photo);
+    if (photo.code) return res.status(400).json({ error: 'invalid', code: photo.code, message: 'The headshot could not be used.' });
+  }
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || null;
   const userAgent = clean(req.headers['user-agent'], 300);
@@ -77,9 +81,12 @@ export default async function handler(req, res) {
         message: 'The camp is full.' });
     }
 
+    // On the camp's short form the email is the parent's, so brothers and
+    // sisters share it: there the same name is what makes it a repeat.
     const { rows: dup } = await query(
       `SELECT event FROM applicants
-        WHERE lower(email) = $1 AND event = ANY($2) AND deleted_at IS NULL`, [a.email, a.events]);
+        WHERE lower(email) = $1 AND event = ANY($2) AND deleted_at IS NULL
+          AND ($3::text = '' OR lower(name) = $3)`, [a.email, a.events, a.camp ? a.name.toLowerCase() : '']);
     if (dup.length) {
       return res.status(409).json({ error: 'duplicate', events: dup.map((r) => r.event),
         message: 'This email has already applied to this event.' });
