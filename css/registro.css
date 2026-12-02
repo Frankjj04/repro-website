@@ -275,3 +275,6 @@ input[readonly] { opacity: 0.75; }
 .rg-form.rg-camp .rg-scout-only { display: none !important; }
 .rg-form:not(.rg-camp) .rg-camp-only { display: none !important; }
 .rg-form .form-group textarea { min-height: 80px; }
+/* In the camp form the parent IS the section: plain fields, no inner box. */
+.rg-form.rg-camp .rg-parent { clear: both; border: 0 !important; background: none !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+.rg-form.rg-camp .rg-parent-h, .rg-form.rg-camp .rg-parent > .rg-help { display: none; }

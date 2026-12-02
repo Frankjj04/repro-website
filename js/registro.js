@@ -159,6 +159,11 @@ function init() {
     form.classList.toggle('rg-camp', camp);
     for (const [n, keys] of Object.entries(LEGENDS)) setKey($('rgLeg' + n), keys[camp ? 1 : 0]);
     setKey($('rgParentHelp'), camp ? 'rg_parent_help_camp' : 'rg_parent_help');
+    // Camp: the parent's email sits with their name and phone; otherwise it
+    // stays in the signature section (under-13 permission), where it was.
+    const email = form.querySelector('[data-field="parent_email"]');
+    if (camp && email.parentElement !== $('rgParentBlock')) $('rgParentBlock').append(email);
+    if (!camp && email.parentElement !== $('rgChildBlock')) $('rgChildBlock').prepend(email);
     updateGuardian();
   }
 
