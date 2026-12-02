@@ -77,7 +77,7 @@ const CAMP_DEC = {
   time: { es: '11 am a 2 pm', en: '11 am to 2 pm' },
   place: 'Ed Fountain Park, Las Vegas',
   // Coach, 2026-12-01: "Propia hidratación y por supuesto ropa de fut".
-  bring: { es: ['Su propia hidratación (agua o bebida)', 'Ropa de fútbol'],
+  bring: { es: ['Tu propia hidratación (agua o bebida)', 'Ropa de fútbol'],
            en: ['Your own drinks (water or a sports drink)', 'Soccer clothes'] },
   // Coach, 2026-12-01: refunds "Sí, 10 días" — read as up to 10 days before the camp.
   refund: { es: 'Reembolso si cancelas hasta el 5 de diciembre (10 días antes del camp).',
