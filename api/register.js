@@ -6,6 +6,8 @@ import { query, isConfigured } from '../lib/db.js';
 import { validateApplication, decodePhoto, clean } from '../lib/validate.js';
 import { WAIVER_VERSION, CONSENT_VERSION, EVENTS, isCamp } from '../js/registro-config.js';
 import { autoInviteCamp } from './invite.js';
+import { loadPayment } from '../lib/settings.js';
+import { checkoutLink } from '../lib/stripe.js';
 
 import { hit, ipOf, tooMany } from '../lib/ratelimit.js';
 
@@ -29,7 +31,12 @@ export default async function handler(req, res) {
     try {
       // A minute at the edge is plenty: the sign-up itself checks again.
       res.setHeader('Cache-Control', 'public, s-maxage=60, max-age=0');
-      return res.status(200).json({ full: await fullCamps() });
+      // The camp's price is public (coach, 2026-12-01: "Sí, en la página está
+      // bien"). Scouting prices stay private: only camps are listed here.
+      const logistics = (await loadPayment()).logistics || {};
+      const prices = {};
+      for (const e of EVENTS.filter(isCamp)) if ((logistics[e.id] || {}).price) prices[e.id] = logistics[e.id].price;
+      return res.status(200).json({ full: await fullCamps(), prices });
     } catch (err) {
       console.error('full check failed:', err);
       return res.status(200).json({ full: [] });
@@ -123,11 +130,24 @@ export default async function handler(req, res) {
     // The camp's payment link goes out now — or, if the price and link are
     // not in Datos del pago yet, later from the coach's card.
     let camp = null;
+    const pay = [];
     for (const r of rows) {
-      if (isCamp(EVENTS.find((e) => e.id === r.event))) camp = await autoInviteCamp(Number(r.id));
+      if (!isCamp(EVENTS.find((e) => e.id === r.event))) continue;
+      camp = await autoInviteCamp(Number(r.id));
+      // "Pagar ahora" on the thank-you screen (coach, 2026-12-01): the same
+      // personal link as the email, so the payment lands on this player.
+      try {
+        const l = ((await loadPayment()).logistics || {})[r.event] || {};
+        let href = checkoutLink(l.payLink, Number(r.id));
+        // The parent's email already typed on Stripe's page.
+        if (href && /^https:\/\/[^/]*stripe\.com\//.test(href)) {
+          const u = new URL(href); u.searchParams.set('prefilled_email', a.email); href = u.href;
+        }
+        if (href) pay.push({ event: r.event, price: l.price || '', href });
+      } catch { /* the email still carries the link */ }
     }
     return res.status(201).json({ ok: true, id: Number(rows[0].id), ids: rows.map((r) => Number(r.id)),
-      ...(camp ? { camp } : {}) });
+      ...(camp ? { camp } : {}), ...(pay.length ? { pay } : {}) });
   } catch (err) {
     if (err && err.code === '23505') {
       return res.status(409).json({ error: 'duplicate',

@@ -89,10 +89,12 @@ function init() {
   // Camps that already have their 80 paid (first come, first serve): shown
   // as full and not pickable. The server checks again on sending.
   const full = new Set();
+  const campPrices = {};
   if (openEvents.some(isCamp)) {
     fetch('/api/register?full').then((r) => (r.ok ? r.json() : {})).then((d) => {
       (d.full || []).forEach((id) => { full.add(id); picked.delete(id); });
-      if (full.size) { renderEventCards(); updateMode(); }
+      Object.assign(campPrices, d.prices || {});
+      if (full.size || Object.keys(campPrices).length) { renderEventCards(); updateMode(); }
     }).catch(() => {});
   }
   const fits = (e, dob) => {
@@ -134,6 +136,7 @@ function init() {
       pick.className = 'rg-event-pick';
       pick.textContent = isFull ? t('camp_full') : !ok ? t('rg_ev_noage') : on ? t('rg_ev_picked') : t('rg_ev_pick');
 
+      if (isCamp(e) && campPrices[e.id]) years.append(line(t('camp_price').replace('{p}', campPrices[e.id])));
       if (isCamp(e) && e.cap) years.append(line(t('camp_cap').replace('{n}', e.cap)));
       btn.append(dates, name, years, pick);
       return btn;
@@ -540,6 +543,18 @@ function init() {
       $('rgDoneCamp').hidden = !campKey;
       if (campKey) { $('rgDoneCamp').dataset.i18n = campKey; $('rgDoneCamp').textContent = t(campKey); }
       $('rgDoneScout').hidden = Boolean(campKey) && [...picked].every((id) => isCamp(EVENTS.find((x) => x.id === id)));
+      // "Pagar ahora" (coach, 2026-12-01): the family's own Stripe link, right here.
+      const pay = Array.isArray(data.pay) ? data.pay : [];
+      $('rgDonePay').hidden = !pay.length;
+      $('rgDonePayBtns').replaceChildren(...pay.map((x) => {
+        const a = document.createElement('a');
+        a.className = 'btn btn-primary rg-pay-now';
+        a.href = x.href;
+        a.rel = 'noopener';
+        a.textContent = t('rg_pay_now') + (x.price ? ' · ' + x.price : '') +
+          (pay.length > 1 ? ' — ' + (EVENTS.find((e) => e.id === x.event) || { label: { es: '', en: '' } }).label[lang()] : '');
+        return a;
+      }));
       $('rgDone').hidden = false;
       $('rgDone').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;

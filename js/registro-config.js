@@ -56,6 +56,7 @@ function camp(id, years, cap, open, when = null) {
   return {
     id, kind: 'camp', open, years, cap,
     time: when ? when.time : null, place: when ? when.place : '',
+    bring: when ? when.bring : null, refund: when ? when.refund : null,
     start: when ? when.start : '', end: when ? when.end : '',
     name: { es: 'BE PRO Camp', en: 'BE PRO Camp' },
     dates: when ? when.dates : tbd,
@@ -75,6 +76,12 @@ const CAMP_DEC = {
   short: { es: '15–17 DIC', en: 'DEC 15–17' },
   time: { es: '11 am a 2 pm', en: '11 am to 2 pm' },
   place: 'Ed Fountain Park, Las Vegas',
+  // Coach, 2026-12-01: "Propia hidratación y por supuesto ropa de fut".
+  bring: { es: ['Su propia hidratación (agua o bebida)', 'Ropa de fútbol'],
+           en: ['Your own drinks (water or a sports drink)', 'Soccer clothes'] },
+  // Coach, 2026-12-01: refunds "Sí, 10 días" — read as up to 10 days before the camp.
+  refund: { es: 'Reembolso si cancelas hasta el 5 de diciembre (10 días antes del camp).',
+            en: 'Refund if you cancel by December 5 (10 days before the camp).' },
 };
 
 export const EVENTS = [

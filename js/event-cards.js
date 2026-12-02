@@ -29,6 +29,7 @@ const camps = () => EVENTS.filter((e) => isOpen(e) && isCamp(e));
 /* Camps with all their spots paid (first come, first serve). Only yes/no
    comes from the server, never how many are left (Frank, 2026-12-01). */
 const full = new Set();
+const prices = {};   // camp id → price from Datos del pago (public for the camp only)
 const capLine = (c) => (full.has(c.id) ? t('camp_full') : c.cap ? t('camp_cap').replace('{n}', c.cap) : '');
 const campText = () => {
   const c = camps();
@@ -52,7 +53,7 @@ function home(box) {
 
 function homeCamp(box, text) {
   if (text) text.textContent = campText();
-  box.replaceChildren(...camps().map((c) => row(c, capLine(c))));
+  box.replaceChildren(...camps().map((c) => row(c, [prices[c.id], capLine(c)].filter(Boolean).join(' · '))));
 }
 
 function campCards(box, text) {
@@ -63,7 +64,10 @@ function campCards(box, text) {
     ul.append(el('li', null, name(c) + ' · ' + fill('camp_group', c.years[0], c.years[1])));
     if (c.time) ul.append(el('li', 'ev26-div', c.time[lang()] + (c.place ? ' · ' + c.place : '')));
     ul.append(el('li', 'ev26-div', t('camp_includes')));
+    if (prices[c.id]) ul.append(el('li', 'ev26-div ev26-price', t('camp_price').replace('{p}', prices[c.id])));
     if (capLine(c)) ul.append(el('li', 'ev26-div', capLine(c)));
+    if (c.bring) ul.append(el('li', 'ev26-div', t('camp_bring')));
+    if (c.refund) ul.append(el('li', 'ev26-div', c.refund[lang()]));
     const btn = full.has(c.id) ? el('span', 'cal-tag', t('camp_full')) : cta(true);
     if (!full.has(c.id)) btn.textContent = t('split_camp_btn');
     card.append(el('div', 'ev26-date', c.dates[lang()]), el('div', 'ev26-years', ages(c)), ul, btn);
@@ -119,7 +123,8 @@ draw();
 if (camps().length && (document.getElementById('homeCampCards') || document.getElementById('evCampCards'))) {
   fetch('/api/register?full').then((r) => (r.ok ? r.json() : {})).then((d) => {
     (d.full || []).forEach((id) => full.add(id));
-    if (full.size) draw();
+    Object.assign(prices, d.prices || {});
+    if (full.size || Object.keys(prices).length) draw();
   }).catch(() => {});
 }
 // i18n.js switches the language on the same click; redraw right after it.
