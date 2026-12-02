@@ -627,6 +627,7 @@ function openPanel(id) {
     ['Emergencia y registro', [
       // Camp short form (coach, 2026-12-01): allergies, asthma, medication.
       ['⚕ Alergias / salud', p.camp ? (p.medical || 'Nada') : p.medical],
+      ['Permiso médico de emergencia', p.medicalAuth ? 'Sí, firmado al registrarse' : ''],
       ['Contacto de emergencia', a.emergencyName + (a.emergencyRelationship ? ' (' + a.emergencyRelationship + ')' : '')],
       ['Tel. de emergencia', a.emergencyPhone, 'tel:' + a.emergencyPhone],
       ['Firma', a.signatureName ? a.signatureName + (a.guardianName ? ' (padre, madre o tutor)' : '') : '—'],

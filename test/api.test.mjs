@@ -582,7 +582,7 @@ console.log('camp short form');
 const campKid = (o = {}) => ({ events: ['camp-2'], name: 'Niña Camp', dob: '2013-05-05',
   positionPrimary: 'CM', positionSecondary: 'ST', parentName: 'Ana Pérez', parentPhone: '702 555 0199',
   parentEmail: 'Ana@Ejemplo.com', emergencyName: 'Luis Pérez', emergencyPhone: '702 555 0100',
-  emergencyRelationship: 'Papá', medical: 'Asma', waiverAccepted: true, signatureName: 'Ana Pérez',
+  emergencyRelationship: 'Papá', medical: 'Asma', medicalAuth: true, waiverAccepted: true, signatureName: 'Ana Pérez',
   parentConfirm: true, website: '', ...o });
 
 await test('camp only: the short form is enough — no photo, club, passport, height or scout questions (coach, 2026-12-01)', () => {
@@ -596,7 +596,7 @@ await test('camp only: the short form is enough — no photo, club, passport, he
   assert.equal(a.consentShare, false, 'never shared with scouts');
   assert.equal(a.parentConfirmed, true);
   assert.equal(a.guardianName, 'Ana Pérez');
-  assert.deepEqual(a.profile, { camp: true, medical: 'Asma' });
+  assert.deepEqual(a.profile, { camp: true, medical: 'Asma', medicalAuth: true });
 });
 
 await test('camp only: each required piece is asked for, in order', () => {
@@ -604,6 +604,7 @@ await test('camp only: each required piece is asked for, in order', () => {
     ['emergencyName', 'emergency_name'], ['emergencyRelationship', 'emergency_relationship'],
     ['signatureName', 'signature'], ['parentEmail', 'parent_email']];
   for (const [k, code] of cases) assert.equal(validateApplication(campKid({ [k]: '' })).code, code, k);
+  assert.equal(validateApplication(campKid({ medicalAuth: false })).code, 'medical_auth', 'emergency care permission is required');
   assert.equal(validateApplication(campKid({ waiverAccepted: false })).code, 'waiver');
   assert.equal(validateApplication(campKid({ parentConfirm: false })).code, 'parent_confirm');
   assert.equal(validateApplication(campKid({ dob: '2010-01-01' })).code, 'event_age', 'wrong camp group');

@@ -58,6 +58,7 @@ export const REFUSALS = {
   parent_confirm: ['parent_confirm', 'rg_err_parent_confirm'],
   duplicate: ['email', 'rg_err_duplicate'],
   camp_full: ['event', 'rg_err_camp_full'],
+  medical_auth: ['medical_auth', 'rg_err_medical_auth'],
   server_error: [null, 'rg_err_server_error'],
   not_configured: [null, 'rg_err_not_configured'],
 };
@@ -410,6 +411,7 @@ function init() {
       emergencyPhone: v('emergencyPhone'),
       emergencyRelationship: v('emergencyRelationship'),
       medical: v('medical'),
+      medicalAuth: $('rgMedicalAuth').checked,
       waiverAccepted: $('rgWaiver').checked,
       consentShare: $('rgConsent').checked,
       signatureName: v('signatureName'),
@@ -441,6 +443,7 @@ function init() {
       if (!b.emergencyName) return 'emergency_name';
       if (digits(b.emergencyPhone) < 7 || digits(b.emergencyPhone) > 15) return 'emergency_phone';
       if (!b.emergencyRelationship) return 'emergency_relationship';
+      if (!b.medicalAuth) return 'medical_auth';
       if (!b.waiverAccepted) return 'waiver';
       if (!b.signatureName) return 'signature';
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(b.parentEmail)) return 'parent_email';
