@@ -1244,31 +1244,41 @@ const minor = (o = {}) => ({ ...adult(), dob: '2009-06-01', events: ['2027-01-co
 await test('the 2027 birth years come from the ages on the coach\'s chart', () => {
   const by = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
   assert.deepEqual(by['2027-01-colegio'].years, [2007, 2011]);     // 16–20
-  assert.deepEqual(by['2027-02-usl'].years, [2006, 2010]);         // 17–21
-  assert.deepEqual(by['2027-04-europa'].years, [2004, 2009]);      // 18–23
-  assert.deepEqual(by['2027-11-mls'].years, [2003, 2009]);         // 18–24
+  assert.deepEqual(by['2027-02-mls'].years, [2014, 2015]);         // "solo 2014s y 2015s"
+  assert.deepEqual(by['2027-02-femenil'].years, [2006, 2009]);     // 18–21
+  assert.deepEqual(by['2027-03-ligamx'].years, [2008, 2011]);      // 16–19
+  assert.deepEqual(by['2027-03-expansion'].years, [2006, 2009]);   // 18–21
+  assert.deepEqual(by['2027-04-europa'].years, [2008, 2011]);      // 16–19
   assert.equal(new Set(EVENTS.map((e) => e.id)).size, EVENTS.length, 'ids are unique');
-  // January to April take sign-ups; the rest of 2027 is on the calendar only.
+  // The coach's flyer (2026-12-01): six events, January to April, in order.
   assert.deepEqual(EVENTS.filter((e) => e.open && e.start >= '2027').map((e) => e.id),
-    ['2027-01-colegio', '2027-02-usl', '2027-03-ligamx', '2027-03-expansion', '2027-04-europa']);
+    ['2027-01-colegio', '2027-02-mls', '2027-02-femenil', '2027-03-ligamx', '2027-03-expansion', '2027-04-europa']);
+  assert.equal(by['2027-02-usl'].open, false, 'USL is off the calendar');
+  assert.equal(by['2027-02-usl'].dropped, true);
+});
+
+await test('BE PRO Camp: Dec 15–17, two groups of 40 by birth year (coach, 2026-11-28)', () => {
+  const camps = EVENTS.filter((e) => e.kind === 'camp');
+  assert.deepEqual(camps.map((e) => [e.id, e.years, e.cap]), [['camp-1', [2009, 2011], 40], ['camp-2', [2012, 2014], 40]]);
+  for (const c of camps) { assert.equal(c.start, '2026-12-15'); assert.equal(c.end, '2026-12-17'); }
 });
 
 await test('one form can sign a player up for several dates', () => {
-  const r = validateApplication(minor({ events: ['2027-01-colegio', '2027-02-usl', '2027-02-usl', '2027-04-europa'] }));
+  const r = validateApplication(minor({ events: ['2027-01-colegio', '2027-03-ligamx', '2027-03-ligamx', '2027-04-europa'] }));
   assert.equal(r.code, undefined);
-  assert.deepEqual(r.application.events, ['2027-01-colegio', '2027-02-usl', '2027-04-europa']);
+  assert.deepEqual(r.application.events, ['2027-01-colegio', '2027-03-ligamx', '2027-04-europa']);
 });
 
 await test('every date picked must fit the birth year, and the refusal names which one', () => {
   // Born 2011: Colegio (2007–2011) yes, USL (2006–2010) no.
-  const r = validateApplication(minor({ dob: '2011-02-02', events: ['2027-01-colegio', '2027-02-usl'] }));
+  const r = validateApplication(minor({ dob: '2011-02-02', events: ['2027-01-colegio', '2027-03-expansion'] }));
   assert.equal(r.code, 'event_age');
-  assert.equal(r.event, '2027-02-usl');
+  assert.equal(r.event, '2027-03-expansion');
 });
 
 await test('no date picked, or a date not open yet, is refused', () => {
   assert.equal(validateApplication(minor({ events: [] })).code, 'event');
-  assert.equal(validateApplication(minor({ events: ['2027-05-femenil'] })).code, 'event_closed');
+  assert.equal(validateApplication(minor({ events: ['2027-02-usl'] })).code, 'event_closed');
   assert.equal(validateApplication(minor({ events: ['nope'] })).code, 'event');
 });
 

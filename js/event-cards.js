@@ -8,6 +8,7 @@ const lang = () => (typeof I18N !== 'undefined' && I18N.current) || 'es';
 const t = (key) => ((typeof BEPRO_TRANSLATIONS !== 'undefined' && BEPRO_TRANSLATIONS[lang()]) || {})[key] || key;
 const fill = (key, a, b) => t(key).replace('{a}', a).replace('{b}', b);
 const name = (e) => (e.name ? e.name[lang()] : e.leagues.join(' · '));
+const divs = (e) => (e.divisions && typeof e.divisions === 'object' ? e.divisions[lang()] : e.divisions || '');
 const ages = (e) => (e.ages ? fill('ev_ages', e.ages[0], e.ages[1]) + ' · ' : '') + fill('ev_born', e.years[0], e.years[1]);
 
 function el(tag, cls, text) {
@@ -30,8 +31,8 @@ const camps = () => EVENTS.filter((e) => isOpen(e) && isCamp(e));
 const full = new Set();
 const capLine = (c) => (full.has(c.id) ? t('camp_full') : c.cap ? t('camp_cap').replace('{n}', c.cap) : '');
 const campText = () => {
-  const c = camps()[0];
-  return c ? fill('camp_p', c.years[0], c.years[1]) : '';
+  const c = camps();
+  return c.length ? fill('camp_p', Math.min(...c.map((x) => x.years[0])), Math.max(...c.map((x) => x.years[1]))) : '';
 };
 
 /* One compact line per event for the home page halves: date, name, ages. */
@@ -59,7 +60,9 @@ function campCards(box, text) {
   box.replaceChildren(...camps().map((c) => {
     const card = el('article', 'ev26-card ev26-featured');
     const ul = el('ul', 'ev26-leagues');
-    ul.append(el('li', null, name(c)));
+    ul.append(el('li', null, name(c) + ' · ' + fill('camp_group', c.years[0], c.years[1])));
+    if (c.time) ul.append(el('li', 'ev26-div', c.time[lang()] + (c.place ? ' · ' + c.place : '')));
+    ul.append(el('li', 'ev26-div', t('camp_includes')));
     if (capLine(c)) ul.append(el('li', 'ev26-div', capLine(c)));
     const btn = full.has(c.id) ? el('span', 'cal-tag', t('camp_full')) : cta(true);
     if (!full.has(c.id)) btn.textContent = t('split_camp_btn');
@@ -73,21 +76,21 @@ function openCards(box) {
     const card = el('article', 'ev26-card' + (i === 0 ? ' ev26-featured' : ''));
     const ul = el('ul', 'ev26-leagues');
     ul.append(el('li', null, name(e)));
-    if (e.divisions) ul.append(el('li', 'ev26-div', e.divisions));
+    if (divs(e)) ul.append(el('li', 'ev26-div', divs(e)));
     card.append(el('div', 'ev26-date', e.short[lang()]), el('div', 'ev26-years', ages(e)), ul, cta(i === 0));
     return card;
   }));
 }
 
 function calendar(box) {
-  const year = EVENTS.filter((e) => (e.start || '').startsWith('2027'));
+  const year = EVENTS.filter((e) => (e.start || '').startsWith('2027') && !e.dropped);
   const head = el('div', 'cal-row cal-head');
   ['#', t('cal_month'), t('cal_dates'), t('cal_ages'), t('cal_event'), ''].forEach((h) => head.append(el('div', null, h)));
   box.replaceChildren(head, ...year.map((e, i) => {
     const row = el('div', 'cal-row' + (isOpen(e) ? ' cal-open' : ''));
     const month = new Date(e.start + 'T12:00:00Z').toLocaleDateString(lang() === 'en' ? 'en-US' : 'es-MX', { month: 'long', timeZone: 'UTC' });
     const ev = el('div', 'cal-ev');
-    ev.append(el('strong', null, name(e)), el('span', null, e.divisions || ''));
+    ev.append(el('strong', null, name(e)), el('span', null, divs(e)));
     if (e.ages) ev.append(el('span', 'cal-ev-ages', fill('ev_ages', e.ages[0], e.ages[1])));
     const status = el('div', 'cal-status');
     status.append(isPast(e) ? el('span', 'cal-tag', t('cal_done'))

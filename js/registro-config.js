@@ -36,7 +36,7 @@ function ev(id, start, end, name, ages, divisions, open) {
     divisions,
     dates: { es: d1 + ' y ' + d2 + ' de ' + MONTH_ES[m], en: MONTH_EN[m] + ' ' + d1 + ' & ' + d2 },
     short: { es: d1 + '–' + d2 + ' ' + MES[m].toUpperCase(), en: MON_EN[m].toUpperCase() + ' ' + d1 + '–' + d2 },
-    leagues: divisions.split(' / '),
+    leagues: (typeof divisions === 'string' ? divisions : divisions.es).split(' / '),
     label: {
       es: d1 + ' y ' + d2 + ' ' + MES[m] + ' — ' + es + ' (' + ages[0] + '-' + ages[1] + ' años)',
       en: MON_EN[m] + ' ' + d1 + ' & ' + d2 + ' — ' + en + ' (ages ' + ages[0] + '-' + ages[1] + ')',
@@ -55,6 +55,7 @@ function camp(id, years, cap, open, when = null) {
   const soon = { es: 'PRÓXIMAMENTE', en: 'COMING SOON' };
   return {
     id, kind: 'camp', open, years, cap,
+    time: when ? when.time : null, place: when ? when.place : '',
     start: when ? when.start : '', end: when ? when.end : '',
     name: { es: 'BE PRO Camp', en: 'BE PRO Camp' },
     dates: when ? when.dates : tbd,
@@ -68,9 +69,20 @@ function camp(id, years, cap, open, when = null) {
 }
 export const isCamp = (e) => Boolean(e && e.kind === 'camp');
 
+const CAMP_DEC = {
+  start: '2026-12-15', end: '2026-12-17',
+  dates: { es: '15, 16 y 17 de diciembre', en: 'December 15, 16 & 17' },
+  short: { es: '15–17 DIC', en: 'DEC 15–17' },
+  time: { es: '11 am a 2 pm', en: '11 am to 2 pm' },
+  place: 'Ed Fountain Park, Las Vegas',
+};
+
 export const EVENTS = [
-  // BE PRO Camp — "cupo limitado, 80 jugadores, 2016 a 2010" (coach, 2026-11-26).
-  camp('camp-1', [2010, 2016], 80, true),
+  /* BE PRO Camp, 15, 16 y 17 de diciembre, 11 a 2 pm, Ed Fountain Park.
+     Two groups of 40, first come first serve, boys and girls
+     (coach, 2026-11-28: "40 (2009, 2010 & 2011) / 40 (2012, 2013 & 2014)"). */
+  camp('camp-1', [2009, 2011], 40, true, CAMP_DEC),
+  camp('camp-2', [2012, 2014], 40, true, CAMP_DEC),
 
 
   /* November Scouting Madness 2026 — the coach's three events. 2008 and 2011
@@ -120,18 +132,22 @@ export const EVENTS = [
      who is invited, so the form needs no new question. */
   ev('2026-12-femenil', '2026-12-08', '2026-12-09', 'Liga MX Femenil', [18, 21], 'Liga MX Femenil', true),
 
-  // 2027 — open for sign-ups
-  ev('2027-01-colegio',   '2027-01-19', '2027-01-20', { es: 'Colegio USA', en: 'College USA' }, [16, 20], 'High School / NCAA', true),
-  ev('2027-02-usl',       '2027-02-16', '2027-02-17', 'USL', [17, 21], 'USL Championship / Academy', true),
-  ev('2027-03-ligamx',    '2027-03-09', '2027-03-10', 'Liga MX', [17, 21], 'Sub-17 a Sub-21', true),
-  ev('2027-03-expansion', '2027-03-23', '2027-03-24', 'Expansión + 2ª Premier', [17, 21], 'Expansión MX / 2ª Premier', true),
-  ev('2027-04-europa',    '2027-04-13', '2027-04-14', { es: 'Europa', en: 'Europe' }, [18, 23], 'Ligas Europeas', true),
-  // 2027 — on the calendar, sign-ups not open yet
-  ev('2027-05-femenil',   '2027-05-18', '2027-05-19', 'Liga MX Femenil', [16, 22], 'Liga MX Femenil', false),
-  ev('2027-06-premier',   '2027-06-15', '2027-06-16', '2ª Premier + TDP', [17, 21], '2ª Premier / TDP', false),
-  ev('2027-10-ligamx',    '2027-10-12', '2027-10-13', 'Liga MX', [17, 21], 'Sub-17 a Sub-21', false),
-  ev('2027-10-expansion', '2027-10-26', '2027-10-27', 'Expansión + 2ª Premier', [17, 21], 'Expansión MX / 2ª Premier', false),
-  ev('2027-11-mls',       '2027-11-16', '2027-11-17', 'MLS', [18, 24], 'MLS / MLS NEXT Pro', false),
+  /* 2027 — the coach's new flyer (2026-12-01, "Así por fa y de una"): six
+     events, January to April; May and June are free months. Ids never change
+     once people have applied, so Liga MX, Expansión and Europa keep theirs
+     with the new dates and ages. */
+  ev('2027-01-colegio',   '2027-01-26', '2027-01-27', { es: 'Colegio USA', en: 'College USA' }, [16, 20], 'High School / NCAA', true),
+  // "MLS solo para 2014s y 2015s" — 12–13 counted in 2027.
+  ev('2027-02-mls',       '2027-02-16', '2027-02-17', 'MLS', [12, 13], 'MLS NEXT', true),
+  ev('2027-02-femenil',   '2027-02-23', '2027-02-24', 'Liga MX Femenil', [18, 21], 'Liga MX Femenil', true),
+  ev('2027-03-ligamx',    '2027-03-16', '2027-03-17', 'Liga MX', [16, 19], 'Sub-17 a Sub-21', true),
+  ev('2027-03-expansion', '2027-03-23', '2027-03-24', 'Expansión + 2ª Premier', [18, 21], 'Expansión MX / 2ª Premier', true),
+  ev('2027-04-europa',    '2027-04-20', '2027-04-21', { es: 'Europa', en: 'Europe' }, [16, 19],
+    { es: 'Solo con pasaporte comunitario', en: 'EU passport holders only' }, true),
+  /* USL (Feb 16–17) is off the new calendar. Kept, closed and off the public
+     pages, only so anybody who already signed up still shows with its name on
+     the admin page. */
+  { ...ev('2027-02-usl', '2027-02-16', '2027-02-17', 'USL', [17, 21], 'USL Championship / Academy', false), dropped: true },
 ];
 
 /* Today in Las Vegas, as YYYY-MM-DD — the coach's calendar, not the server's. */
