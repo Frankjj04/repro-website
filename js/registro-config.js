@@ -55,7 +55,7 @@ function camp(id, years, cap, open, when = null) {
   const soon = { es: 'PRÓXIMAMENTE', en: 'COMING SOON' };
   return {
     id, kind: 'camp', open, years, cap,
-    time: when ? when.time : null, place: when ? when.place : '',
+    time: when ? when.time : null,
     bring: when ? when.bring : null, refund: when ? when.refund : null,
     start: when ? when.start : '', end: when ? when.end : '',
     name: { es: 'BE PRO Camp', en: 'BE PRO Camp' },
@@ -75,7 +75,8 @@ const CAMP_DEC = {
   dates: { es: '15, 16 y 17 de diciembre', en: 'December 15, 16 & 17' },
   short: { es: '15–17 DIC', en: 'DEC 15–17' },
   time: { es: '11 am a 2 pm', en: '11 am to 2 pm' },
-  place: 'Ed Fountain Park, Las Vegas',
+  // No place here: this file is public. Coach (2026-12-01): the park only goes in the
+  // details email after paying (Datos del pago, admin page).
   // Coach, 2026-12-01: "Propia hidratación y por supuesto ropa de fut".
   bring: { es: ['Tu propia hidratación (agua o bebida)', 'Ropa de fútbol'],
            en: ['Your own drinks (water or a sports drink)', 'Soccer clothes'] },
@@ -85,7 +86,7 @@ const CAMP_DEC = {
 };
 
 export const EVENTS = [
-  /* BE PRO Camp, 15, 16 y 17 de diciembre, 11 a 2 pm, Ed Fountain Park.
+  /* BE PRO Camp, 15, 16 y 17 de diciembre, 11 a 2 pm (park: private, details email only).
      Two groups of 40, first come first serve, boys and girls
      (coach, 2026-11-28: "40 (2009, 2010 & 2011) / 40 (2012, 2013 & 2014)"). */
   camp('camp-1', [2009, 2011], 40, true, CAMP_DEC),
@@ -134,7 +135,7 @@ export const EVENTS = [
     open: true,
   },
 
-  /* Coach, 2026-11-26: "Liga MX Femenil", 8 y 9 de diciembre (coach corrected it the same day; first said 9 y 10), Ed Fountain
+  /* Coach, 2026-11-26: "Liga MX Femenil", 8 y 9 de diciembre (coach corrected it the same day; first said 9 y 10), the usual park
      Park, born 2005–2008 (18–21 counted in 2026). Girls only: the coach picks
      who is invited, so the form needs no new question. */
   /* Coach, 2026-12-01: "Quita el de diciembre por fa" — the women's event is

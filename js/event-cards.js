@@ -62,7 +62,7 @@ function campCards(box, text) {
     const card = el('article', 'ev26-card ev26-featured');
     const ul = el('ul', 'ev26-leagues');
     ul.append(el('li', null, name(c) + ' · ' + fill('camp_group', c.years[0], c.years[1])));
-    if (c.time) ul.append(el('li', 'ev26-div', c.time[lang()] + (c.place ? ' · ' + c.place : '')));
+    if (c.time) ul.append(el('li', 'ev26-div', c.time[lang()]));
     ul.append(el('li', 'ev26-div', t('camp_includes')));
     if (prices[c.id]) ul.append(el('li', 'ev26-div ev26-price', t('camp_price').replace('{p}', prices[c.id])));
     if (capLine(c)) ul.append(el('li', 'ev26-div', capLine(c)));
