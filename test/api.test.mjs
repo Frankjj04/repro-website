@@ -553,6 +553,31 @@ await test('BE PRO Camp: the invitation and the messages talk about the camp, no
   assert.match(scout.text, /scouting/, 'scouting invitations unchanged');
 });
 
+await test('BE PRO Camp is first come, first serve: thanks for signing up, spots go to the first to pay (Frank, 2026-12-01)', async () => {
+  const { buildWhatsApp } = await import('../lib/invite.js');
+  const settings = cleanPayment({ logistics: { ...Y27 } });
+  const camper = invitee({ event: 'camp-1', dob: '2013-04-02', parentConfirmedAt: '2026-11-20', parentPhone: '7025550101', parentName: 'Ana' });
+  const es = buildInvite({ ...camper, formLang: 'es' }, { settings });
+  assert.match(es.text, /Gracias por registrarte al BE PRO Camp/);
+  assert.match(es.text, /primeros en pagar/);
+  assert.doesNotMatch(es.text, /Revisamos tu registro/, 'nobody reviews camp sign-ups');
+  const en = buildInvite({ ...camper, formLang: 'en' }, { settings });
+  assert.match(en.text, /first to pay/);
+  assert.match(buildWhatsApp(camper, { settings }).text, /primeros en pagar/);
+  assert.match(buildWhatsApp(camper, { settings, to: 'parent' }).text, /Gracias por registrar a/);
+  const scout = buildInvite(invitee(), { settings: cleanPayment({ logistics: { 'nov-24-25': { price: '$95', payLink: 'https://buy.stripe.com/b' } } }) });
+  assert.doesNotMatch(scout.text, /primeros en pagar/, 'scouting invitations unchanged');
+  assert.match(scout.text, /se cierran cuando se llena el evento/);
+});
+
+await test('a full camp has its own message on the sign-up page, in both languages', () => {
+  assert.deepEqual(REFUSALS.camp_full, ['event', 'rg_err_camp_full']);
+  const src = readFileSync(new URL('../js/i18n.js', import.meta.url), 'utf8');
+  for (const k of ['rg_err_camp_full', 'rg_done_camp_sent', 'rg_done_camp_later', 'camp_full']) {
+    assert.equal(src.split('    ' + k + ':').length - 1, 2, k + ' in es and en');
+  }
+});
+
 await test('a name with html in it cannot break out into the email', () => {
   const mail = buildInvite(invitee({ name: '<script>alert(1)</script> Pérez' }));
   assert.equal(mail.html.includes('<script>'), false);

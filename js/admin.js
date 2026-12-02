@@ -157,7 +157,7 @@ function renderEvents() {
 function renderEventCards(ids = eventIdsInView()) {
   const chosen = $('adEvent').value;
   const here = active.filter(inView);
-  const card = (id, top, name, sub, list) => {
+  const card = (id, top, name, sub, list, cap) => {
     const b = el('button', 'ad-evcard' + (chosen === id ? ' active' : ''));
     b.type = 'button';
     b.dataset.event = id;
@@ -168,7 +168,8 @@ function renderEventCards(ids = eventIdsInView()) {
     stats.append(
       el('span', null, n(() => true) + ' reg.'),
       el('span', 'ad-evcard-inv', n((a) => a.status === 'selected') + ' inv.'),
-      el('span', 'ad-evcard-paid', '💰 ' + n((a) => a.paidAt)),
+      // The camp fills by payment, first come first serve: paid out of the cap.
+      el('span', 'ad-evcard-paid', '💰 ' + n((a) => a.paidAt) + (cap ? '/' + cap : '')),
     );
     b.append(el('div', 'ad-evcard-date', top), el('div', 'ad-evcard-name', name));
     if (sub) b.append(el('div', 'ad-evcard-sub', sub));
@@ -182,7 +183,7 @@ function renderEventCards(ids = eventIdsInView()) {
     const ages = e.ages ? e.ages[0] + '–' + e.ages[1] + ' años · ' : '';
     if (e.kind === 'camp') {
       return card(id, e.start ? e.short.es : 'CAMP', e.start ? 'BE PRO Camp' : 'BE PRO Camp · fechas por confirmar',
-        e.years[0] + '–' + e.years[1] + (e.cap ? ' · cupo ' + e.cap : ''), list);
+        e.years[0] + '–' + e.years[1] + (e.cap ? ' · cupo ' + e.cap : ''), list, e.cap);
     }
     return card(id, e.short.es + (e.start ? ' ' + e.start.slice(0, 4) : ''), e.name ? e.name.es : e.leagues.join(' · '),
       ages + e.years[0] + '–' + e.years[1], list);

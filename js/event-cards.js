@@ -25,6 +25,10 @@ function cta(primary, key = 'cal_open') {
 const upcoming = () => EVENTS.filter((e) => isOpen(e) && !isCamp(e))
   .sort((x, y) => (x.start || '').localeCompare(y.start || ''));
 const camps = () => EVENTS.filter((e) => isOpen(e) && isCamp(e));
+/* Camps with all their spots paid (first come, first serve). Only yes/no
+   comes from the server, never how many are left (Frank, 2026-12-01). */
+const full = new Set();
+const capLine = (c) => (full.has(c.id) ? t('camp_full') : c.cap ? t('camp_cap').replace('{n}', c.cap) : '');
 const campText = () => {
   const c = camps()[0];
   return c ? fill('camp_p', c.years[0], c.years[1]) : '';
@@ -47,7 +51,7 @@ function home(box) {
 
 function homeCamp(box, text) {
   if (text) text.textContent = campText();
-  box.replaceChildren(...camps().map((c) => row(c, c.cap ? t('camp_cap').replace('{n}', c.cap) : '')));
+  box.replaceChildren(...camps().map((c) => row(c, capLine(c))));
 }
 
 function campCards(box, text) {
@@ -56,9 +60,9 @@ function campCards(box, text) {
     const card = el('article', 'ev26-card ev26-featured');
     const ul = el('ul', 'ev26-leagues');
     ul.append(el('li', null, name(c)));
-    if (c.cap) ul.append(el('li', 'ev26-div', t('camp_cap').replace('{n}', c.cap)));
-    const btn = cta(true);
-    btn.textContent = t('split_camp_btn');
+    if (capLine(c)) ul.append(el('li', 'ev26-div', capLine(c)));
+    const btn = full.has(c.id) ? el('span', 'cal-tag', t('camp_full')) : cta(true);
+    if (!full.has(c.id)) btn.textContent = t('split_camp_btn');
     card.append(el('div', 'ev26-date', c.dates[lang()]), el('div', 'ev26-years', ages(c)), ul, btn);
     return card;
   }));
@@ -109,5 +113,11 @@ function draw() {
 }
 
 draw();
+if (camps().length && (document.getElementById('homeCampCards') || document.getElementById('evCampCards'))) {
+  fetch('/api/register?full').then((r) => (r.ok ? r.json() : {})).then((d) => {
+    (d.full || []).forEach((id) => full.add(id));
+    if (full.size) draw();
+  }).catch(() => {});
+}
 // i18n.js switches the language on the same click; redraw right after it.
 document.addEventListener('click', (e) => { if (e.target.closest('.lang-btn')) setTimeout(draw); });

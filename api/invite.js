@@ -132,6 +132,20 @@ async function send(res, id) {
     return res.status(400).json({ error: 'not_ready', blockers: stop, message: stop.join(' ') });
   }
 
+  let out;
+  try {
+    out = await deliverInvite(a, payment);
+  } catch (err) {
+    return res.status(502).json({ error: 'email_failed', message: String(err.message || err) });
+  }
+  return res.status(200).json({ sent: out.sent, applicant: out.applicant });
+}
+
+/* Sends the invitation to one player whose blockers are already clear, and
+   records it. Used by the coach's button and, for the BE PRO Camp, by the
+   sign-up itself (first come, first serve: nobody picks, the link goes out
+   straight away — Frank, 2026-12-01). Throws if the mail service fails. */
+export async function deliverInvite(a, payment) {
   const asks = asksFor(a);
   let parentLink = '';
   if (asks.parent) {
@@ -140,7 +154,7 @@ async function send(res, id) {
     await query(
       `UPDATE applicants SET parent_token = $2,
               parent_token_expires_at = NOW() + make_interval(days => $3), updated_at = NOW()
-        WHERE id = $1`, [id, token, PARENT_LINK_DAYS]);
+        WHERE id = $1`, [a.id, token, PARENT_LINK_DAYS]);
     parentLink = SITE + '/permiso.html?t=' + token;
   }
 
@@ -149,22 +163,42 @@ async function send(res, id) {
   // Under 13 the parent is the one who has to read this, so they get a copy
   // whenever we know their address.
   const to = [a.email, ...(asks.parent && a.parentEmail ? [a.parentEmail] : [])];
-  try {
-    for (const address of to) {
-      const result = await sendEmail({ from: FROM, to: address, replyTo: REPLY_TO,
-        subject: mail.subject, html: mail.html, text: mail.text });
-      await logSent(query, { result, applicantId: a.id, kind: 'invite', to: address });
-    }
-  } catch (err) {
-    return res.status(502).json({ error: 'email_failed', message: String(err.message || err) });
+  for (const address of to) {
+    const result = await sendEmail({ from: FROM, to: address, replyTo: REPLY_TO,
+      subject: mail.subject, html: mail.html, text: mail.text });
+    await logSent(query, { result, applicantId: a.id, kind: 'invite', to: address });
   }
 
   const { rows } = await query(
     `UPDATE applicants SET invited_at = NOW(), invite_count = invite_count + 1,
             invite_to = $2, updated_at = NOW()
-      WHERE id = $1 RETURNING ${COLUMNS}`, [id, to.join(', ')]);
+      WHERE id = $1 RETURNING ${COLUMNS}`, [a.id, to.join(', ')]);
 
-  return res.status(200).json({ sent: to, applicant: toJson(rows[0]) });
+  return { sent: to, applicant: toJson(rows[0]) };
+}
+
+/* Sends the camp invitation right after sign-up, when it can go: price and
+   link typed in Datos del pago, mail connected, and room in the day's email
+   budget. Otherwise it waits and the coach sends it from the card.
+   Never throws — the sign-up is already saved. */
+export async function autoInviteCamp(id) {
+  try {
+    if (!isEmailConfigured()) return 'later';
+    const a = await load(id);
+    if (!a) return 'later';
+    const payment = await loadPayment();
+    if (blockers(a, payment).length) return 'later';
+    const n = Math.max(1, recipients(a).length);
+    for (let i = 0; i < n; i++) {
+      const day = await hit(query, 'email_day', '*', 95, 24 * 60 * 60);
+      if (!day.ok) return 'later';
+    }
+    await deliverInvite(a, payment);
+    return 'sent';
+  } catch (err) {
+    console.error('camp auto-invite failed:', err);
+    return 'later';
+  }
 }
 
 /* ---------- the details email ---------- */

@@ -1,12 +1,40 @@
-/* POST /api/register — a player applying to a scouting event. */
+/* POST /api/register — a player applying to a scouting event or the camp.
+   GET  /api/register?full  which camps are full, for the public pages: only
+                            yes/no, never how many paid (Frank, 2026-12-01). */
 
 import { query, isConfigured } from '../lib/db.js';
 import { validateApplication, decodePhoto, clean } from '../lib/validate.js';
-import { WAIVER_VERSION, CONSENT_VERSION } from '../js/registro-config.js';
+import { WAIVER_VERSION, CONSENT_VERSION, EVENTS, isCamp } from '../js/registro-config.js';
+import { autoInviteCamp } from './invite.js';
 
 import { hit, ipOf, tooMany } from '../lib/ratelimit.js';
 
+/* BE PRO Camp, first come first serve (coach via Frank, 2026-12-01): a spot
+   is only taken once it is paid, and at `cap` paid players the camp stops
+   taking sign-ups. Ids of the camps that are full right now. */
+export async function fullCamps(ids = EVENTS.filter((e) => isCamp(e) && e.cap).map((e) => e.id)) {
+  const caps = EVENTS.filter((e) => isCamp(e) && e.cap && ids.includes(e.id));
+  if (!caps.length) return [];
+  const { rows } = await query(
+    `SELECT event, COUNT(*)::int AS n FROM applicants
+      WHERE event = ANY($1) AND paid_at IS NOT NULL AND deleted_at IS NULL
+      GROUP BY event`, [caps.map((e) => e.id)]);
+  const paid = Object.fromEntries(rows.map((r) => [r.event, Number(r.n)]));
+  return caps.filter((e) => (paid[e.id] || 0) >= e.cap).map((e) => e.id);
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query && 'full' in req.query) {
+    if (!isConfigured()) return res.status(200).json({ full: [] });
+    try {
+      // A minute at the edge is plenty: the sign-up itself checks again.
+      res.setHeader('Cache-Control', 'public, s-maxage=60, max-age=0');
+      return res.status(200).json({ full: await fullCamps() });
+    } catch (err) {
+      console.error('full check failed:', err);
+      return res.status(200).json({ full: [] });
+    }
+  }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'method_not_allowed' });
@@ -42,6 +70,13 @@ export default async function handler(req, res) {
   // Already signed up for one of these dates: say which, before writing
   // anything, so a player who picks three dates is not half-registered.
   try {
+    // The camp is full: say so before anything is written.
+    const full = await fullCamps(a.events);
+    if (full.length) {
+      return res.status(409).json({ error: 'invalid', code: 'camp_full', event: full[0],
+        message: 'The camp is full.' });
+    }
+
     const { rows: dup } = await query(
       `SELECT event FROM applicants
         WHERE lower(email) = $1 AND event = ANY($2) AND deleted_at IS NULL`, [a.email, a.events]);
@@ -52,7 +87,7 @@ export default async function handler(req, res) {
 
     // One record per date, all in one statement: either every date is saved
     // or none is.
-    const cols = ['event', 'name', 'dob', 'birthplace', 'nationalities', 'phone', 'email', 'height', 'weight',
+    const cols = ['event', 'status', 'name', 'dob', 'birthplace', 'nationalities', 'phone', 'email', 'height', 'weight',
       'mls_next', 'strong_leg', 'position_primary', 'position_secondary', 'video_url',
       'emergency_name', 'emergency_phone', 'emergency_relationship', 'guardian_name',
       'waiver_version', 'waiver_accepted_at', 'ip', 'photo', 'photo_type',
@@ -69,13 +104,23 @@ export default async function handler(req, res) {
       a.instagram || '', a.tiktok || '', JSON.stringify(a.profile || {}), a.parentName || '', a.parentPhone || ''];
     const params = [];
     const tuples = a.events.map((eventId) => {
-      const row = [eventId, ...shared];
+      // Nobody picks camp players: they are invited the moment they sign up.
+      const camp = isCamp(EVENTS.find((e) => e.id === eventId));
+      const row = [eventId, camp ? 'selected' : 'pending', ...shared];
       const marks = row.map((v) => { params.push(v); return '$' + params.length; });
       return '(' + marks.join(',') + ')';
     });
     const { rows } = await query(
-      `INSERT INTO applicants (${cols.join(', ')}) VALUES ${tuples.join(', ')} RETURNING id`, params);
-    return res.status(201).json({ ok: true, id: Number(rows[0].id), ids: rows.map((r) => Number(r.id)) });
+      `INSERT INTO applicants (${cols.join(', ')}) VALUES ${tuples.join(', ')} RETURNING id, event`, params);
+
+    // The camp's payment link goes out now — or, if the price and link are
+    // not in Datos del pago yet, later from the coach's card.
+    let camp = null;
+    for (const r of rows) {
+      if (isCamp(EVENTS.find((e) => e.id === r.event))) camp = await autoInviteCamp(Number(r.id));
+    }
+    return res.status(201).json({ ok: true, id: Number(rows[0].id), ids: rows.map((r) => Number(r.id)),
+      ...(camp ? { camp } : {}) });
   } catch (err) {
     if (err && err.code === '23505') {
       return res.status(409).json({ error: 'duplicate',

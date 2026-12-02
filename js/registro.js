@@ -57,6 +57,7 @@ export const REFUSALS = {
   parent_email: ['parent_email', 'rg_err_parent_email'],
   parent_confirm: ['parent_confirm', 'rg_err_parent_confirm'],
   duplicate: ['email', 'rg_err_duplicate'],
+  camp_full: ['event', 'rg_err_camp_full'],
   server_error: [null, 'rg_err_server_error'],
   not_configured: [null, 'rg_err_not_configured'],
 };
@@ -84,6 +85,15 @@ function init() {
      Once the birth date is in, the dates that are not for that age are
      greyed out, so nobody picks one the server would refuse. */
   const picked = new Set(openEvents.length === 1 ? [openEvents[0].id] : []);
+  // Camps that already have their 80 paid (first come, first serve): shown
+  // as full and not pickable. The server checks again on sending.
+  const full = new Set();
+  if (openEvents.some(isCamp)) {
+    fetch('/api/register?full').then((r) => (r.ok ? r.json() : {})).then((d) => {
+      (d.full || []).forEach((id) => { full.add(id); picked.delete(id); });
+      if (full.size) renderEventCards();
+    }).catch(() => {});
+  }
   const fits = (e, dob) => {
     const y = Number(String(dob).slice(0, 4));
     return y >= e.years[0] && y <= e.years[1];
@@ -95,7 +105,8 @@ function init() {
   function renderEventCards() {
     const dob = dobNow();
     const card = (e) => {
-      const ok = !dob || fits(e, dob);
+      const isFull = full.has(e.id);
+      const ok = !isFull && (!dob || fits(e, dob));
       const on = picked.has(e.id);
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -120,7 +131,7 @@ function init() {
 
       const pick = document.createElement('span');
       pick.className = 'rg-event-pick';
-      pick.textContent = !ok ? t('rg_ev_noage') : on ? t('rg_ev_picked') : t('rg_ev_pick');
+      pick.textContent = isFull ? t('camp_full') : !ok ? t('rg_ev_noage') : on ? t('rg_ev_picked') : t('rg_ev_pick');
 
       if (isCamp(e) && e.cap) years.append(line(t('camp_cap').replace('{n}', e.cap)));
       btn.append(dates, name, years, pick);
@@ -481,6 +492,13 @@ function init() {
       const noVideo = !$('rgVideo').value.trim();
       $('rgDoneVideo').hidden = !noVideo;
       $('rgDoneWa').hidden = !noVideo;
+      // Camp sign-ups are not reviewed: the payment link goes out straight
+      // away (or soon, if the coach has not set the price yet). Signed up for
+      // the camp only, the "if you are selected" line does not apply.
+      const campKey = data.camp === 'sent' ? 'rg_done_camp_sent' : data.camp ? 'rg_done_camp_later' : '';
+      $('rgDoneCamp').hidden = !campKey;
+      if (campKey) { $('rgDoneCamp').dataset.i18n = campKey; $('rgDoneCamp').textContent = t(campKey); }
+      $('rgDoneScout').hidden = Boolean(campKey) && [...picked].every((id) => isCamp(EVENTS.find((x) => x.id === id)));
       $('rgDone').hidden = false;
       $('rgDone').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -488,6 +506,7 @@ function init() {
     const code = data.code || data.error;
     if (code === 'event_age') badEvent = data.event || null;
     if (code === 'duplicate') dupEvents = data.events || [];
+    if (code === 'camp_full' && data.event) { full.add(data.event); picked.delete(data.event); renderEventCards(); }
     const hit = REFUSALS[code];
     showError(...(hit || [null, 'rg_err_server_error']));
   });
