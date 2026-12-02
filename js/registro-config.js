@@ -130,7 +130,10 @@ export const EVENTS = [
   /* Coach, 2026-11-26: "Liga MX Femenil", 8 y 9 de diciembre (coach corrected it the same day; first said 9 y 10), Ed Fountain
      Park, born 2005–2008 (18–21 counted in 2026). Girls only: the coach picks
      who is invited, so the form needs no new question. */
-  ev('2026-12-femenil', '2026-12-08', '2026-12-09', 'Liga MX Femenil', [18, 21], 'Liga MX Femenil', true),
+  /* Coach, 2026-12-01: moved to 12 y 13 de diciembre, 11 am a 2 pm, "mujeres
+     del 2009 al 2005" (17–21 counted in 2026). Same id, so the price, link and
+     venue saved in Datos del pago, and anyone already signed up, carry over. */
+  ev('2026-12-femenil', '2026-12-12', '2026-12-13', 'Liga MX Femenil', [17, 21], 'Liga MX Femenil', true),
 
   /* 2027 — the coach's new flyer (2026-12-01, "Así por fa y de una"): six
      events, January to April; May and June are free months. Ids never change
