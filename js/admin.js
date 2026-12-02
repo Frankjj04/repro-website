@@ -3,7 +3,10 @@
    All player data is written with textContent, never innerHTML — everything
    here was typed by strangers on the internet. */
 
-import { EVENTS, POSITIONS, LEVELS, AVAILABLE, INTEREST, MINOR_AGE, isPast } from './registro-config.js';
+import { EVENTS, POSITIONS, LEVELS, AVAILABLE, INTEREST, MINOR_AGE, isPast, isCamp } from './registro-config.js';
+// The camp has no selection (first to pay gets in): there a sign-up reads
+// "Registrado", never "Invitado" (Frank, 2026-12-02).
+const campRow = (a) => isCamp(EVENTS.find((e) => e.id === a.event));
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,12 +168,13 @@ function renderEventCards(ids = eventIdsInView()) {
     b.setAttribute('aria-selected', chosen === id);
     const n = (f) => list.filter(f).length;
     const stats = el('div', 'ad-evcard-stats');
-    stats.append(
+    stats.append(...[
       el('span', null, n(() => true) + ' reg.'),
-      el('span', 'ad-evcard-inv', n((a) => a.status === 'selected') + ' inv.'),
+      // Camp: everybody who signs up is in line to pay, so "inv." says nothing there.
+      cap ? null : el('span', 'ad-evcard-inv', n((a) => a.status === 'selected') + ' inv.'),
       // The camp fills by payment, first come first serve: paid out of the cap.
       el('span', 'ad-evcard-paid', '💰 ' + n((a) => a.paidAt) + (cap ? '/' + cap : '')),
-    );
+    ].filter(Boolean));
     b.append(el('div', 'ad-evcard-date', top), el('div', 'ad-evcard-name', name));
     if (sub) b.append(el('div', 'ad-evcard-sub', sub));
     b.append(stats);
@@ -378,6 +382,12 @@ function render() {
     b.setAttribute('aria-selected', b.dataset.status === tab);
     b.querySelector('span').textContent = counts[b.dataset.status];
   });
+  // Camp card open: no selection there, so the tabs say what it really is.
+  const campOpen = isCamp(EVENTS.find((x) => x.id === $('adEvent').value));
+  const tabName = { selected: campOpen ? 'Registrados ' : 'Invitados ', not_selected: campOpen ? 'Quitados ' : 'No seleccionados ' };
+  $('adTabs').querySelectorAll('button').forEach((b) => {
+    if (tabName[b.dataset.status]) b.firstChild.textContent = tabName[b.dataset.status];
+  });
 
   const rows = current();
   $('adEmpty').hidden = rows.length > 0;
@@ -411,12 +421,16 @@ function render() {
     open.append(photoThumb(a, 'ad-thumb'), main);
 
     const side = el('div', 'ad-row-side');
-    const video = videoLink(a.videoUrl, 'ad-chip ad-chip-video');
-    if (video) video.textContent = '▶ Video';
-    side.append(a.consentShare
-      ? el('span', 'ad-chip ad-chip-share', '↗ Compartible')
-      : el('span', 'ad-chip ad-chip-private', '🔒 Privado'));
-    side.append(video || el('span', 'ad-chip ad-chip-muted', 'Sin video'));
+    const camp = campRow(a);
+    // Camp sign-ups have no video and are never shared with scouts: no chips for that.
+    if (!camp) {
+      const video = videoLink(a.videoUrl, 'ad-chip ad-chip-video');
+      if (video) video.textContent = '▶ Video';
+      side.append(a.consentShare
+        ? el('span', 'ad-chip ad-chip-share', '↗ Compartible')
+        : el('span', 'ad-chip ad-chip-private', '🔒 Privado'));
+      side.append(video || el('span', 'ad-chip ad-chip-muted', 'Sin video'));
+    }
     // Signed up for other upcoming dates with the same form.
     const more = otherEvents(a);
     if (more.length) {
@@ -446,8 +460,8 @@ function render() {
       side.append(el('span', 'ad-chip ad-chip-paid', '💰 Pagado' + (a.paidAmount ? ' ' + a.paidAmount : '')));
     } else if (a.status === 'selected') {
       side.append(a.invitedAt
-        ? el('span', 'ad-chip ad-chip-sent', '📧 Invitado · sin pagar')
-        : el('span', 'ad-chip ad-chip-warn', '📧 Correo sin enviar'));
+        ? el('span', 'ad-chip ad-chip-sent', camp ? '📝 Registrado · sin pagar' : '📧 Invitado · sin pagar')
+        : el('span', 'ad-chip ad-chip-warn', camp ? '📝 Registrado · falta mandar el link de pago' : '📧 Correo sin enviar'));
       // Coach, 2026-11-13: see at a glance who already got the WhatsApp / text
       // message — and, under 18, whether the parent got it too.
       const w = waState(a);
@@ -456,11 +470,12 @@ function render() {
 
     if (tab !== 'archived') {
       const quick = el('div', 'ad-quick');
-      [['selected', '✓ Invitado'], ['not_selected', '✕ No']].forEach(([st, label]) => {
+      [['selected', camp ? '✓ Registrado' : '✓ Invitado'], ['not_selected', camp ? '✕ Quitar' : '✕ No']].forEach(([st, label]) => {
         const b = el('button', 'ad-quick-' + st + (a.status === st ? ' active' : ''), label);
         b.type = 'button';
         b.dataset.status = st;
-        b.title = a.status === st ? 'Quitar (volver a Por revisar)' : STATUS_LABEL[st];
+        b.title = a.status === st ? 'Quitar (volver a Por revisar)'
+          : camp ? (st === 'selected' ? 'Registrado en el camp' : 'Quitar del camp') : STATUS_LABEL[st];
         quick.append(b);
       });
       // Invited and not paid: send the email or the message straight from the list.
