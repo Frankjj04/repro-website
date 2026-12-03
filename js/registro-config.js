@@ -88,8 +88,9 @@ const CAMP_DEC = {
 export const EVENTS = [
   /* BE PRO Camp, 21, 22 y 23 de diciembre (moved from 15–17, coach 2026-12-02), 11 a 2 pm (park: private, details email only).
      Two groups of 40, first come first serve, boys and girls
-     (coach, 2026-11-28: "40 (2009, 2010 & 2011) / 40 (2012, 2013 & 2014)"). */
-  camp('camp-1', [2009, 2011], 40, true, CAMP_DEC),
+     (coach, 2026-11-28: "40 (2009, 2010 & 2011) / 40 (2012, 2013 & 2014)";
+     2026-12-03: "Pon 2008 también para el camp" → first group 2008–2011). */
+  camp('camp-1', [2008, 2011], 40, true, CAMP_DEC),
   camp('camp-2', [2012, 2014], 40, true, CAMP_DEC),
 
 

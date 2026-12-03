@@ -1305,7 +1305,7 @@ await test('the 2027 birth years come from the ages on the coach\'s chart', () =
 
 await test('BE PRO Camp: Dec 21–23, two groups of 40 by birth year (coach, 2026-11-28)', () => {
   const camps = EVENTS.filter((e) => e.kind === 'camp');
-  assert.deepEqual(camps.map((e) => [e.id, e.years, e.cap]), [['camp-1', [2009, 2011], 40], ['camp-2', [2012, 2014], 40]]);
+  assert.deepEqual(camps.map((e) => [e.id, e.years, e.cap]), [['camp-1', [2008, 2011], 40], ['camp-2', [2012, 2014], 40]]);
   for (const c of camps) { assert.equal(c.start, '2026-12-21'); assert.equal(c.end, '2026-12-23'); }
 });
 
