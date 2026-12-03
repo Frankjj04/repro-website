@@ -141,15 +141,23 @@ function eventIdsInView() {
   return view === 'history' ? ids.reverse() : ids;
 }
 
+/* Upcoming: every open event, plus closed ones that already have players.
+   Events not taking sign-ups yet (later in 2027) stay out until they open,
+   and cancelled ones (dropped: the Dec 2026 Femenil, USL) never show as a
+   card (Frank, 2026-12-03). History keeps everything. */
+function shownEventIds() {
+  return eventIdsInView().filter((id) => {
+    const e = EVENTS.find((x) => x.id === id);
+    if (view === 'history' || !e) return true;
+    if (e.dropped) return false;
+    return e.open || active.some((a) => a.event === id);
+  });
+}
+
 function renderEvents() {
   const sel = $('adEvent');
   const keep = sel.value;
-  // Upcoming: every open event, plus closed ones that already have players.
-  // Events not taking sign-ups yet (later in 2027) stay out until they open.
-  const ids = eventIdsInView().filter((id) => {
-    const e = EVENTS.find((x) => x.id === id);
-    return view === 'history' || !e || e.open || active.some((a) => a.event === id);
-  });
+  const ids = shownEventIds();
   sel.replaceChildren(new Option('', ''), ...ids.map((id) => new Option(eventLabel(id), id)));
   // First visit: the next event coming up — the one the coach is working on.
   sel.value = ids.includes(keep) || keep === '' && sel.dataset.touched ? keep
@@ -157,7 +165,7 @@ function renderEvents() {
   renderEventCards(ids);
 }
 
-function renderEventCards(ids = eventIdsInView()) {
+function renderEventCards(ids = shownEventIds()) {
   const chosen = $('adEvent').value;
   const here = active.filter(inView);
   const card = (id, top, name, sub, list, cap) => {
