@@ -599,6 +599,7 @@ const BEPRO_TRANSLATIONS = {
     cal_free_p: 'May and June: follow-up, club trials and player placement.',
     ev_born: 'Born {a}–{b}',
     ev_ages: 'Ages {a}–{b}',
+    ev_groups: 'Groups:',
   },
 
   /* ═══════════════════════════════════════
@@ -1192,6 +1193,7 @@ const BEPRO_TRANSLATIONS = {
     cal_free_p: 'Mayo y junio: seguimiento, pruebas con clubes y colocación de jugadores.',
     ev_born: 'Nacidos {a}–{b}',
     ev_ages: '{a}–{b} años',
+    ev_groups: 'Grupos:',
   }
 };
 

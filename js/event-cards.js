@@ -10,6 +10,8 @@ const fill = (key, a, b) => t(key).replace('{a}', a).replace('{b}', b);
 const name = (e) => (e.name ? e.name[lang()] : e.leagues.join(' · '));
 const divs = (e) => (e.divisions && typeof e.divisions === 'object' ? e.divisions[lang()] : e.divisions || '');
 const ages = (e) => (e.ages ? fill('ev_ages', e.ages[0], e.ages[1]) + ' · ' : '') + fill('ev_born', e.years[0], e.years[1]);
+/* "Grupos: 2013–2014 · 2015–2016" when the coach splits an event by birth year. */
+const groups = (e) => (e.groups ? t('ev_groups') + ' ' + e.groups.map((g) => g[0] + '–' + g[1]).join(' · ') : '');
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -81,6 +83,7 @@ function openCards(box) {
     const ul = el('ul', 'ev26-leagues');
     ul.append(el('li', null, name(e)));
     if (divs(e)) ul.append(el('li', 'ev26-div', divs(e)));
+    if (groups(e)) ul.append(el('li', 'ev26-div', groups(e)));
     card.append(el('div', 'ev26-date', e.short[lang()]), el('div', 'ev26-years', ages(e)), ul, cta(i === 0));
     return card;
   }));
@@ -96,6 +99,7 @@ function calendar(box) {
     const ev = el('div', 'cal-ev');
     ev.append(el('strong', null, name(e)), el('span', null, divs(e)));
     if (e.ages) ev.append(el('span', 'cal-ev-ages', fill('ev_ages', e.ages[0], e.ages[1])));
+    if (groups(e)) ev.append(el('span', 'cal-ev-ages', groups(e)));
     const status = el('div', 'cal-status');
     status.append(isPast(e) ? el('span', 'cal-tag', t('cal_done'))
       : isOpen(e) ? cta(false) : el('span', 'cal-tag', t('cal_soon')));

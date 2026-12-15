@@ -149,8 +149,10 @@ export const EVENTS = [
      once people have applied, so Liga MX, Expansión and Europa keep theirs
      with the new dates and ages. */
   ev('2027-01-colegio',   '2027-01-26', '2027-01-27', { es: 'Colegio USA', en: 'College USA' }, [16, 20], 'High School / NCAA', true),
-  // "MLS solo para 2014s y 2015s" — 12–13 counted in 2027.
-  ev('2027-02-mls',       '2027-02-16', '2027-02-17', 'MLS', [12, 13], 'MLS NEXT', true),
+  // Coach, 2026-12-14: "MLS 2013 a 2016" — 11–14 counted in 2027, played in
+  // two groups: "2013-2014 van a jugar juntos, 2015-2016 juntos".
+  { ...ev('2027-02-mls',  '2027-02-16', '2027-02-17', 'MLS', [11, 14], 'MLS NEXT', true),
+    groups: [[2013, 2014], [2015, 2016]] },
   // "Mujeres del 2009 al 2005" (coach, 2026-12-01): 18–22 counted in 2027.
   ev('2027-02-femenil',   '2027-02-23', '2027-02-24', 'Liga MX Femenil', [18, 22], 'Liga MX Femenil', true),
   ev('2027-03-ligamx',    '2027-03-16', '2027-03-17', 'Liga MX', [16, 19], 'Sub-17 a Sub-21', true),

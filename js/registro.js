@@ -151,6 +151,7 @@ function init() {
       const line = (text) => { const x = document.createElement('span'); x.textContent = text; return x; };
       if (e.ages) years.append(line(fill('rg_ev_ages', e.ages[0], e.ages[1])));
       years.append(line(t('rg_ev_born') + ' ' + e.years[0] + '–' + e.years[1]));
+      if (e.groups) years.append(line(t('ev_groups') + ' ' + e.groups.map((g) => g[0] + '–' + g[1]).join(' · ')));
 
       const pick = document.createElement('span');
       pick.className = 'rg-event-pick';
